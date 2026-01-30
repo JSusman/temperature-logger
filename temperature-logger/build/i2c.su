@@ -1,0 +1,6 @@
+src/i2c.c:319:6:I2C1_Init	32	static
+src/i2c.c:397:6:I2C1_Start	16	static
+src/i2c.c:418:6:I2C1_Stop	16	static
+src/i2c.c:428:6:I2C1_WriteAddress	24	static
+src/i2c.c:457:6:I2C1_Write	24	static
+src/i2c.c:482:9:I2C1_Read	24	static
