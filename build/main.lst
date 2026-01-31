@@ -1,0 +1,1185 @@
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 6
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"main.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "src/main.c"
+  20              		.section	.rodata
+  21              		.align	2
+  22              	.LC0:
+  23 0000 0D0A0D0A 		.ascii	"\015\012\015\012==================================="
+  23      3D3D3D3D 
+  23      3D3D3D3D 
+  23      3D3D3D3D 
+  23      3D3D3D3D 
+  24 0027 3D3D3D3D 		.ascii	"=====\015\012\000"
+  24      3D0D0A00 
+  25 002f 00       		.align	2
+  26              	.LC1:
+  27 0030 20204369 		.ascii	"  Circular Buffer Test\015\012\000"
+  27      7263756C 
+  27      61722042 
+  27      75666665 
+  27      72205465 
+  28 0049 000000   		.align	2
+  29              	.LC2:
+  30 004c 3D3D3D3D 		.ascii	"========================================\015\012\015"
+  30      3D3D3D3D 
+  30      3D3D3D3D 
+  30      3D3D3D3D 
+  30      3D3D3D3D 
+  31 0077 0A00     		.ascii	"\012\000"
+  32 0079 000000   		.align	2
+  33              	.LC3:
+  34 007c 54657374 		.ascii	"Test 1: Initialize data logger\015\012\000"
+  34      20313A20 
+  34      496E6974 
+  34      69616C69 
+  34      7A652064 
+  35 009d 000000   		.align	2
+  36              	.LC4:
+  37 00a0 20204C6F 		.ascii	"  Logger initialized! PASS\015\012\000"
+  37      67676572 
+  37      20696E69 
+  37      7469616C 
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 2
+
+
+  37      697A6564 
+  38 00bd 000000   		.align	2
+  39              	.LC5:
+  40 00c0 2020496E 		.ascii	"  Initialization failed! FAIL\015\012\000"
+  40      69746961 
+  40      6C697A61 
+  40      74696F6E 
+  40      20666169 
+  41              		.align	2
+  42              	.LC6:
+  43 00e0 20204361 		.ascii	"  Capacity: %lu records\015\012\000"
+  43      70616369 
+  43      74793A20 
+  43      256C7520 
+  43      7265636F 
+  44 00fa 0000     		.align	2
+  45              	.LC7:
+  46 00fc 20205374 		.ascii	"  Storage: %lu bytes\015\012\015\012\000"
+  46      6F726167 
+  46      653A2025 
+  46      6C752062 
+  46      79746573 
+  47 0115 000000   		.align	2
+  48              	.LC8:
+  49 0118 54657374 		.ascii	"Test 2: Add 10 temperature records\015\012\000"
+  49      20323A20 
+  49      41646420 
+  49      31302074 
+  49      656D7065 
+  50              		.global	__aeabi_f2d
+  51 013d 000000   		.align	2
+  52              	.LC9:
+  53 0140 20204164 		.ascii	"  Added: t=%lu, temp=%.1f\302\260C\015\012\000"
+  53      6465643A 
+  53      20743D25 
+  53      6C752C20 
+  53      74656D70 
+  54 015f 00       		.align	2
+  55              	.LC10:
+  56 0160 0D0A00   		.ascii	"\015\012\000"
+  57 0163 00       		.align	2
+  58              	.LC11:
+  59 0164 54657374 		.ascii	"Test 3: Read records back\015\012\000"
+  59      20333A20 
+  59      52656164 
+  59      20726563 
+  59      6F726473 
+  60              		.align	2
+  61              	.LC12:
+  62 0180 2020546F 		.ascii	"  Total records: %lu\015\012\000"
+  62      74616C20 
+  62      7265636F 
+  62      7264733A 
+  62      20256C75 
+  63 0197 00       		.align	2
+  64              	.LC13:
+  65 0198 20205B25 		.ascii	"  [%lu] t=%lu, temp=%.1f\302\260C\015\012\000"
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 3
+
+
+  65      6C755D20 
+  65      743D256C 
+  65      752C2074 
+  65      656D703D 
+  66 01b6 0000     		.align	2
+  67              	.LC14:
+  68 01b8 54657374 		.ascii	"Test 4: Check oldest and newest\015\012\000"
+  68      20343A20 
+  68      43686563 
+  68      6B206F6C 
+  68      64657374 
+  69 01da 0000     		.align	2
+  70              	.LC15:
+  71 01dc 20204F6C 		.ascii	"  Oldest: t=%lu, temp=%.1f\302\260C\015\012\000"
+  71      64657374 
+  71      3A20743D 
+  71      256C752C 
+  71      2074656D 
+  72              		.align	2
+  73              	.LC16:
+  74 01fc 20204E65 		.ascii	"  Newest: t=%lu, temp=%.1f\302\260C\015\012\015\012"
+  74      77657374 
+  74      3A20743D 
+  74      256C752C 
+  74      2074656D 
+  75 021d 00       		.ascii	"\000"
+  76 021e 0000     		.align	2
+  77              	.LC17:
+  78 0220 54657374 		.ascii	"Test 5: Clear buffer\015\012\000"
+  78      20353A20 
+  78      436C6561 
+  78      72206275 
+  78      66666572 
+  79 0237 00       		.align	2
+  80              	.LC18:
+  81 0238 20205265 		.ascii	"  Records after clear: %lu PASS\015\012\015\012\000"
+  81      636F7264 
+  81      73206166 
+  81      74657220 
+  81      636C6561 
+  82              		.align	2
+  83              	.LC19:
+  84 025c 54657374 		.ascii	"Test 6: Test circular wrap (adding 15 records)\015\012"
+  84      20363A20 
+  84      54657374 
+  84      20636972 
+  84      63756C61 
+  85 028c 00       		.ascii	"\000"
+  86 028d 000000   		.align	2
+  87              	.LC20:
+  88 0290 20205265 		.ascii	"  Records: %lu\015\012\000"
+  88      636F7264 
+  88      733A2025 
+  88      6C750D0A 
+  88      00
+  89 02a1 000000   		.align	2
+  90              	.LC21:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 4
+
+
+  91 02a4 3D3D3D3D 		.ascii	"========================================\015\012\000"
+  91      3D3D3D3D 
+  91      3D3D3D3D 
+  91      3D3D3D3D 
+  91      3D3D3D3D 
+  92 02cf 00       		.align	2
+  93              	.LC22:
+  94 02d0 416C6C20 		.ascii	"All tests complete!\015\012\000"
+  94      74657374 
+  94      7320636F 
+  94      6D706C65 
+  94      7465210D 
+  95 02e6 0000     		.align	2
+  96              	.LC23:
+  97 02e8 43697263 		.ascii	"Circular buffer is working!\015\012\000"
+  97      756C6172 
+  97      20627566 
+  97      66657220 
+  97      69732077 
+  98              		.section	.text.main,"ax",%progbits
+  99              		.align	1
+ 100              		.global	main
+ 101              		.syntax unified
+ 102              		.thumb
+ 103              		.thumb_func
+ 105              	main:
+ 106              	.LFB137:
+   1:src/main.c    **** #include "stm32f411xe.h"
+   2:src/main.c    **** #include "uart.h"
+   3:src/main.c    **** #include "data_logger.h"
+   4:src/main.c    **** #include <stdio.h>
+   5:src/main.c    **** 
+   6:src/main.c    **** void SystemClock_Config(void);
+   7:src/main.c    **** 
+   8:src/main.c    **** int main(void)
+   9:src/main.c    **** {
+ 107              		.loc 1 9 1
+ 108              		.cfi_startproc
+ 109              		@ args = 0, pretend = 0, frame = 216
+ 110              		@ frame_needed = 1, uses_anonymous_args = 0
+ 111 0000 90B5     		push	{r4, r7, lr}
+ 112              	.LCFI0:
+ 113              		.cfi_def_cfa_offset 12
+ 114              		.cfi_offset 4, -12
+ 115              		.cfi_offset 7, -8
+ 116              		.cfi_offset 14, -4
+ 117 0002 B9B0     		sub	sp, sp, #228
+ 118              	.LCFI1:
+ 119              		.cfi_def_cfa_offset 240
+ 120 0004 02AF     		add	r7, sp, #8
+ 121              	.LCFI2:
+ 122              		.cfi_def_cfa 7, 232
+  10:src/main.c    ****     char buffer[150];
+  11:src/main.c    ****     
+  12:src/main.c    ****     SystemClock_Config();
+ 123              		.loc 1 12 5
+ 124 0006 FFF7FEFF 		bl	SystemClock_Config
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 5
+
+
+  13:src/main.c    ****     UART2_Init(UART_BAUD_115200);
+ 125              		.loc 1 13 5
+ 126 000a 4FF4E130 		mov	r0, #115200
+ 127 000e FFF7FEFF 		bl	UART2_Init
+  14:src/main.c    ****     
+  15:src/main.c    ****     UART2_Write("\r\n\r\n========================================\r\n");
+ 128              		.loc 1 15 5
+ 129 0012 C148     		ldr	r0, .L12
+ 130 0014 FFF7FEFF 		bl	UART2_Write
+  16:src/main.c    ****     UART2_Write("  Circular Buffer Test\r\n");
+ 131              		.loc 1 16 5
+ 132 0018 C048     		ldr	r0, .L12+4
+ 133 001a FFF7FEFF 		bl	UART2_Write
+  17:src/main.c    ****     UART2_Write("========================================\r\n\r\n");
+ 134              		.loc 1 17 5
+ 135 001e C048     		ldr	r0, .L12+8
+ 136 0020 FFF7FEFF 		bl	UART2_Write
+  18:src/main.c    ****     
+  19:src/main.c    ****     // Test 1: Initialize logger
+  20:src/main.c    ****     UART2_Write("Test 1: Initialize data logger\r\n");
+ 137              		.loc 1 20 5
+ 138 0024 BF48     		ldr	r0, .L12+12
+ 139 0026 FFF7FEFF 		bl	UART2_Write
+  21:src/main.c    ****     Logger_Init();
+ 140              		.loc 1 21 5
+ 141 002a FFF7FEFF 		bl	Logger_Init
+  22:src/main.c    ****     
+  23:src/main.c    ****     if(Logger_IsInitialized()) {
+ 142              		.loc 1 23 8
+ 143 002e FFF7FEFF 		bl	Logger_IsInitialized
+ 144 0032 0346     		mov	r3, r0
+ 145              		.loc 1 23 7 discriminator 1
+ 146 0034 002B     		cmp	r3, #0
+ 147 0036 28D0     		beq	.L2
+  24:src/main.c    ****         UART2_Write("  Logger initialized! PASS\r\n");
+ 148              		.loc 1 24 9
+ 149 0038 BB48     		ldr	r0, .L12+16
+ 150 003a FFF7FEFF 		bl	UART2_Write
+  25:src/main.c    ****     } else {
+  26:src/main.c    ****         UART2_Write("  Initialization failed! FAIL\r\n");
+  27:src/main.c    ****         while(1);
+  28:src/main.c    ****     }
+  29:src/main.c    ****     
+  30:src/main.c    ****     uint32_t capacity = Logger_GetCapacity();
+ 151              		.loc 1 30 25
+ 152 003e FFF7FEFF 		bl	Logger_GetCapacity
+ 153 0042 C7F8C800 		str	r0, [r7, #200]
+  31:src/main.c    ****     sprintf(buffer, "  Capacity: %lu records\r\n", capacity);
+ 154              		.loc 1 31 5
+ 155 0046 07F12C03 		add	r3, r7, #44
+ 156 004a D7F8C820 		ldr	r2, [r7, #200]
+ 157 004e B749     		ldr	r1, .L12+20
+ 158 0050 1846     		mov	r0, r3
+ 159 0052 FFF7FEFF 		bl	sprintf
+  32:src/main.c    ****     UART2_Write(buffer);
+ 160              		.loc 1 32 5
+ 161 0056 07F12C03 		add	r3, r7, #44
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 6
+
+
+ 162 005a 1846     		mov	r0, r3
+ 163 005c FFF7FEFF 		bl	UART2_Write
+  33:src/main.c    ****     sprintf(buffer, "  Storage: %lu bytes\r\n\r\n", capacity * 8);
+ 164              		.loc 1 33 5
+ 165 0060 D7F8C830 		ldr	r3, [r7, #200]
+ 166 0064 DA00     		lsls	r2, r3, #3
+ 167 0066 07F12C03 		add	r3, r7, #44
+ 168 006a B149     		ldr	r1, .L12+24
+ 169 006c 1846     		mov	r0, r3
+ 170 006e FFF7FEFF 		bl	sprintf
+  34:src/main.c    ****     UART2_Write(buffer);
+ 171              		.loc 1 34 5
+ 172 0072 07F12C03 		add	r3, r7, #44
+ 173 0076 1846     		mov	r0, r3
+ 174 0078 FFF7FEFF 		bl	UART2_Write
+  35:src/main.c    ****     
+  36:src/main.c    ****     // Test 2: Add some records
+  37:src/main.c    ****     UART2_Write("Test 2: Add 10 temperature records\r\n");
+ 175              		.loc 1 37 5
+ 176 007c AD48     		ldr	r0, .L12+28
+ 177 007e FFF7FEFF 		bl	UART2_Write
+ 178              	.LBB2:
+  38:src/main.c    ****     for(uint32_t i = 0; i < 10; i++) {
+ 179              		.loc 1 38 18
+ 180 0082 0023     		movs	r3, #0
+ 181 0084 C7F8D430 		str	r3, [r7, #212]
+ 182              		.loc 1 38 5
+ 183 0088 3EE0     		b	.L5
+ 184              	.L2:
+ 185              	.LBE2:
+  26:src/main.c    ****         while(1);
+ 186              		.loc 1 26 9
+ 187 008a AB48     		ldr	r0, .L12+32
+ 188 008c FFF7FEFF 		bl	UART2_Write
+ 189              	.L4:
+  27:src/main.c    ****     }
+ 190              		.loc 1 27 14
+ 191 0090 00BF     		nop
+ 192 0092 FDE7     		b	.L4
+ 193              	.L6:
+ 194              	.LBB4:
+ 195              	.LBB3:
+  39:src/main.c    ****         float temp = 20.0f + (i * 0.5f);  // 20.0, 20.5, 21.0, ...
+ 196              		.loc 1 39 33
+ 197 0094 D7F8D430 		ldr	r3, [r7, #212]
+ 198 0098 07EE903A 		vmov	s15, r3	@ int
+ 199 009c F8EE677A 		vcvt.f32.u32	s15, s15
+ 200 00a0 B6EE007A 		vmov.f32	s14, #5.0e-1
+ 201 00a4 67EE877A 		vmul.f32	s15, s15, s14
+ 202              		.loc 1 39 15
+ 203 00a8 B3EE047A 		vmov.f32	s14, #2.0e+1
+ 204 00ac 77EE877A 		vadd.f32	s15, s15, s14
+ 205 00b0 C7ED317A 		vstr.32	s15, [r7, #196]
+  40:src/main.c    ****         Logger_AddRecord(i * 10, temp);   // Timestamps: 0, 10, 20, ...
+ 206              		.loc 1 40 9
+ 207 00b4 D7F8D420 		ldr	r2, [r7, #212]
+ 208 00b8 1346     		mov	r3, r2
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 7
+
+
+ 209 00ba 9B00     		lsls	r3, r3, #2
+ 210 00bc 1344     		add	r3, r3, r2
+ 211 00be 5B00     		lsls	r3, r3, #1
+ 212 00c0 97ED310A 		vldr.32	s0, [r7, #196]
+ 213 00c4 1846     		mov	r0, r3
+ 214 00c6 FFF7FEFF 		bl	Logger_AddRecord
+  41:src/main.c    ****         
+  42:src/main.c    ****         sprintf(buffer, "  Added: t=%lu, temp=%.1f°C\r\n", i * 10, temp);
+ 215              		.loc 1 42 9
+ 216 00ca D7F8D420 		ldr	r2, [r7, #212]
+ 217 00ce 1346     		mov	r3, r2
+ 218 00d0 9B00     		lsls	r3, r3, #2
+ 219 00d2 1344     		add	r3, r3, r2
+ 220 00d4 5B00     		lsls	r3, r3, #1
+ 221 00d6 1C46     		mov	r4, r3
+ 222 00d8 D7F8C400 		ldr	r0, [r7, #196]	@ float
+ 223 00dc FFF7FEFF 		bl	__aeabi_f2d
+ 224 00e0 0246     		mov	r2, r0
+ 225 00e2 0B46     		mov	r3, r1
+ 226 00e4 07F12C00 		add	r0, r7, #44
+ 227 00e8 CDE90023 		strd	r2, [sp]
+ 228 00ec 2246     		mov	r2, r4
+ 229 00ee 9349     		ldr	r1, .L12+36
+ 230 00f0 FFF7FEFF 		bl	sprintf
+  43:src/main.c    ****         UART2_Write(buffer);
+ 231              		.loc 1 43 9
+ 232 00f4 07F12C03 		add	r3, r7, #44
+ 233 00f8 1846     		mov	r0, r3
+ 234 00fa FFF7FEFF 		bl	UART2_Write
+ 235              	.LBE3:
+  38:src/main.c    ****         float temp = 20.0f + (i * 0.5f);  // 20.0, 20.5, 21.0, ...
+ 236              		.loc 1 38 34 discriminator 3
+ 237 00fe D7F8D430 		ldr	r3, [r7, #212]
+ 238 0102 0133     		adds	r3, r3, #1
+ 239 0104 C7F8D430 		str	r3, [r7, #212]
+ 240              	.L5:
+  38:src/main.c    ****         float temp = 20.0f + (i * 0.5f);  // 20.0, 20.5, 21.0, ...
+ 241              		.loc 1 38 27 discriminator 1
+ 242 0108 D7F8D430 		ldr	r3, [r7, #212]
+ 243 010c 092B     		cmp	r3, #9
+ 244 010e C1D9     		bls	.L6
+ 245              	.LBE4:
+  44:src/main.c    ****     }
+  45:src/main.c    ****     UART2_Write("\r\n");
+ 246              		.loc 1 45 5
+ 247 0110 8B48     		ldr	r0, .L12+40
+ 248 0112 FFF7FEFF 		bl	UART2_Write
+  46:src/main.c    ****     
+  47:src/main.c    ****     // Test 3: Read records back
+  48:src/main.c    ****     UART2_Write("Test 3: Read records back\r\n");
+ 249              		.loc 1 48 5
+ 250 0116 8B48     		ldr	r0, .L12+44
+ 251 0118 FFF7FEFF 		bl	UART2_Write
+  49:src/main.c    ****     LoggerStats stats;
+  50:src/main.c    ****     Logger_GetStats(&stats);
+ 252              		.loc 1 50 5
+ 253 011c 07F11803 		add	r3, r7, #24
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 8
+
+
+ 254 0120 1846     		mov	r0, r3
+ 255 0122 FFF7FEFF 		bl	Logger_GetStats
+  51:src/main.c    ****     
+  52:src/main.c    ****     sprintf(buffer, "  Total records: %lu\r\n", stats.total_records);
+ 256              		.loc 1 52 5
+ 257 0126 BA69     		ldr	r2, [r7, #24]
+ 258 0128 07F12C03 		add	r3, r7, #44
+ 259 012c 8649     		ldr	r1, .L12+48
+ 260 012e 1846     		mov	r0, r3
+ 261 0130 FFF7FEFF 		bl	sprintf
+  53:src/main.c    ****     UART2_Write(buffer);
+ 262              		.loc 1 53 5
+ 263 0134 07F12C03 		add	r3, r7, #44
+ 264 0138 1846     		mov	r0, r3
+ 265 013a FFF7FEFF 		bl	UART2_Write
+ 266              	.LBB5:
+  54:src/main.c    ****     
+  55:src/main.c    ****     TempRecord rec;
+  56:src/main.c    ****     for(uint32_t i = 0; i < stats.total_records; i++) {
+ 267              		.loc 1 56 18
+ 268 013e 0023     		movs	r3, #0
+ 269 0140 C7F8D030 		str	r3, [r7, #208]
+ 270              		.loc 1 56 5
+ 271 0144 21E0     		b	.L7
+ 272              	.L8:
+  57:src/main.c    ****         Logger_GetRecord(i, &rec);
+ 273              		.loc 1 57 9
+ 274 0146 07F11003 		add	r3, r7, #16
+ 275 014a 1946     		mov	r1, r3
+ 276 014c D7F8D000 		ldr	r0, [r7, #208]
+ 277 0150 FFF7FEFF 		bl	Logger_GetRecord
+  58:src/main.c    ****         sprintf(buffer, "  [%lu] t=%lu, temp=%.1f°C\r\n", 
+ 278              		.loc 1 58 9
+ 279 0154 3C69     		ldr	r4, [r7, #16]
+  59:src/main.c    ****                 i, rec.timestamp, rec.temperature);
+ 280              		.loc 1 59 38
+ 281 0156 7B69     		ldr	r3, [r7, #20]	@ float
+  58:src/main.c    ****         sprintf(buffer, "  [%lu] t=%lu, temp=%.1f°C\r\n", 
+ 282              		.loc 1 58 9
+ 283 0158 1846     		mov	r0, r3	@ float
+ 284 015a FFF7FEFF 		bl	__aeabi_f2d
+ 285 015e 0246     		mov	r2, r0
+ 286 0160 0B46     		mov	r3, r1
+ 287 0162 07F12C00 		add	r0, r7, #44
+ 288 0166 CDE90023 		strd	r2, [sp]
+ 289 016a 2346     		mov	r3, r4
+ 290 016c D7F8D020 		ldr	r2, [r7, #208]
+ 291 0170 7649     		ldr	r1, .L12+52
+ 292 0172 FFF7FEFF 		bl	sprintf
+  60:src/main.c    ****         UART2_Write(buffer);
+ 293              		.loc 1 60 9
+ 294 0176 07F12C03 		add	r3, r7, #44
+ 295 017a 1846     		mov	r0, r3
+ 296 017c FFF7FEFF 		bl	UART2_Write
+  56:src/main.c    ****         Logger_GetRecord(i, &rec);
+ 297              		.loc 1 56 51 discriminator 3
+ 298 0180 D7F8D030 		ldr	r3, [r7, #208]
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 9
+
+
+ 299 0184 0133     		adds	r3, r3, #1
+ 300 0186 C7F8D030 		str	r3, [r7, #208]
+ 301              	.L7:
+  56:src/main.c    ****         Logger_GetRecord(i, &rec);
+ 302              		.loc 1 56 34 discriminator 1
+ 303 018a BB69     		ldr	r3, [r7, #24]
+  56:src/main.c    ****         Logger_GetRecord(i, &rec);
+ 304              		.loc 1 56 27 discriminator 1
+ 305 018c D7F8D020 		ldr	r2, [r7, #208]
+ 306 0190 9A42     		cmp	r2, r3
+ 307 0192 D8D3     		bcc	.L8
+ 308              	.LBE5:
+  61:src/main.c    ****     }
+  62:src/main.c    ****     UART2_Write("\r\n");
+ 309              		.loc 1 62 5
+ 310 0194 6A48     		ldr	r0, .L12+40
+ 311 0196 FFF7FEFF 		bl	UART2_Write
+  63:src/main.c    ****     
+  64:src/main.c    ****     // Test 4: Verify oldest and newest
+  65:src/main.c    ****     UART2_Write("Test 4: Check oldest and newest\r\n");
+ 312              		.loc 1 65 5
+ 313 019a 6D48     		ldr	r0, .L12+56
+ 314 019c FFF7FEFF 		bl	UART2_Write
+  66:src/main.c    ****     
+  67:src/main.c    ****     TempRecord oldest, newest;
+  68:src/main.c    ****     Logger_GetOldestRecord(&oldest);
+ 315              		.loc 1 68 5
+ 316 01a0 07F10803 		add	r3, r7, #8
+ 317 01a4 1846     		mov	r0, r3
+ 318 01a6 FFF7FEFF 		bl	Logger_GetOldestRecord
+  69:src/main.c    ****     Logger_GetNewestRecord(&newest);
+ 319              		.loc 1 69 5
+ 320 01aa 3B46     		mov	r3, r7
+ 321 01ac 1846     		mov	r0, r3
+ 322 01ae FFF7FEFF 		bl	Logger_GetNewestRecord
+  70:src/main.c    ****     
+  71:src/main.c    ****     sprintf(buffer, "  Oldest: t=%lu, temp=%.1f°C\r\n", 
+ 323              		.loc 1 71 5
+ 324 01b2 BC68     		ldr	r4, [r7, #8]
+  72:src/main.c    ****             oldest.timestamp, oldest.temperature);
+ 325              		.loc 1 72 37
+ 326 01b4 FB68     		ldr	r3, [r7, #12]	@ float
+  71:src/main.c    ****             oldest.timestamp, oldest.temperature);
+ 327              		.loc 1 71 5
+ 328 01b6 1846     		mov	r0, r3	@ float
+ 329 01b8 FFF7FEFF 		bl	__aeabi_f2d
+ 330 01bc 0246     		mov	r2, r0
+ 331 01be 0B46     		mov	r3, r1
+ 332 01c0 07F12C00 		add	r0, r7, #44
+ 333 01c4 CDE90023 		strd	r2, [sp]
+ 334 01c8 2246     		mov	r2, r4
+ 335 01ca 6249     		ldr	r1, .L12+60
+ 336 01cc FFF7FEFF 		bl	sprintf
+  73:src/main.c    ****     UART2_Write(buffer);
+ 337              		.loc 1 73 5
+ 338 01d0 07F12C03 		add	r3, r7, #44
+ 339 01d4 1846     		mov	r0, r3
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 10
+
+
+ 340 01d6 FFF7FEFF 		bl	UART2_Write
+  74:src/main.c    ****     sprintf(buffer, "  Newest: t=%lu, temp=%.1f°C\r\n\r\n", 
+ 341              		.loc 1 74 5
+ 342 01da 3C68     		ldr	r4, [r7]
+  75:src/main.c    ****             newest.timestamp, newest.temperature);
+ 343              		.loc 1 75 37
+ 344 01dc 7B68     		ldr	r3, [r7, #4]	@ float
+  74:src/main.c    ****     sprintf(buffer, "  Newest: t=%lu, temp=%.1f°C\r\n\r\n", 
+ 345              		.loc 1 74 5
+ 346 01de 1846     		mov	r0, r3	@ float
+ 347 01e0 FFF7FEFF 		bl	__aeabi_f2d
+ 348 01e4 0246     		mov	r2, r0
+ 349 01e6 0B46     		mov	r3, r1
+ 350 01e8 07F12C00 		add	r0, r7, #44
+ 351 01ec CDE90023 		strd	r2, [sp]
+ 352 01f0 2246     		mov	r2, r4
+ 353 01f2 5949     		ldr	r1, .L12+64
+ 354 01f4 FFF7FEFF 		bl	sprintf
+  76:src/main.c    ****     UART2_Write(buffer);
+ 355              		.loc 1 76 5
+ 356 01f8 07F12C03 		add	r3, r7, #44
+ 357 01fc 1846     		mov	r0, r3
+ 358 01fe FFF7FEFF 		bl	UART2_Write
+  77:src/main.c    ****     
+  78:src/main.c    ****     // Test 5: Clear buffer
+  79:src/main.c    ****     UART2_Write("Test 5: Clear buffer\r\n");
+ 359              		.loc 1 79 5
+ 360 0202 5648     		ldr	r0, .L12+68
+ 361 0204 FFF7FEFF 		bl	UART2_Write
+  80:src/main.c    ****     Logger_Clear();
+ 362              		.loc 1 80 5
+ 363 0208 FFF7FEFF 		bl	Logger_Clear
+  81:src/main.c    ****     Logger_GetStats(&stats);
+ 364              		.loc 1 81 5
+ 365 020c 07F11803 		add	r3, r7, #24
+ 366 0210 1846     		mov	r0, r3
+ 367 0212 FFF7FEFF 		bl	Logger_GetStats
+  82:src/main.c    ****     sprintf(buffer, "  Records after clear: %lu PASS\r\n\r\n", stats.total_records);
+ 368              		.loc 1 82 5
+ 369 0216 BA69     		ldr	r2, [r7, #24]
+ 370 0218 07F12C03 		add	r3, r7, #44
+ 371 021c 5049     		ldr	r1, .L12+72
+ 372 021e 1846     		mov	r0, r3
+ 373 0220 FFF7FEFF 		bl	sprintf
+  83:src/main.c    ****     UART2_Write(buffer);
+ 374              		.loc 1 83 5
+ 375 0224 07F12C03 		add	r3, r7, #44
+ 376 0228 1846     		mov	r0, r3
+ 377 022a FFF7FEFF 		bl	UART2_Write
+  84:src/main.c    ****     
+  85:src/main.c    ****     // Test 6: Fill buffer and test wrap-around
+  86:src/main.c    ****     UART2_Write("Test 6: Test circular wrap (adding 15 records)\r\n");
+ 378              		.loc 1 86 5
+ 379 022e 4D48     		ldr	r0, .L12+76
+ 380 0230 FFF7FEFF 		bl	UART2_Write
+ 381              	.LBB6:
+  87:src/main.c    ****     for(uint32_t i = 0; i < 15; i++) {
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 11
+
+
+ 382              		.loc 1 87 18
+ 383 0234 0023     		movs	r3, #0
+ 384 0236 C7F8CC30 		str	r3, [r7, #204]
+ 385              		.loc 1 87 5
+ 386 023a 18E0     		b	.L9
+ 387              	.L10:
+  88:src/main.c    ****         Logger_AddRecord(i * 5, 25.0f + i);
+ 388              		.loc 1 88 9
+ 389 023c D7F8CC20 		ldr	r2, [r7, #204]
+ 390 0240 1346     		mov	r3, r2
+ 391 0242 9B00     		lsls	r3, r3, #2
+ 392 0244 1344     		add	r3, r3, r2
+ 393 0246 D7F8CC20 		ldr	r2, [r7, #204]
+ 394 024a 07EE902A 		vmov	s15, r2	@ int
+ 395 024e F8EE677A 		vcvt.f32.u32	s15, s15
+ 396 0252 B3EE097A 		vmov.f32	s14, #2.5e+1
+ 397 0256 77EE877A 		vadd.f32	s15, s15, s14
+ 398 025a B0EE670A 		vmov.f32	s0, s15
+ 399 025e 1846     		mov	r0, r3
+ 400 0260 FFF7FEFF 		bl	Logger_AddRecord
+  87:src/main.c    ****     for(uint32_t i = 0; i < 15; i++) {
+ 401              		.loc 1 87 34 discriminator 3
+ 402 0264 D7F8CC30 		ldr	r3, [r7, #204]
+ 403 0268 0133     		adds	r3, r3, #1
+ 404 026a C7F8CC30 		str	r3, [r7, #204]
+ 405              	.L9:
+  87:src/main.c    ****     for(uint32_t i = 0; i < 15; i++) {
+ 406              		.loc 1 87 27 discriminator 1
+ 407 026e D7F8CC30 		ldr	r3, [r7, #204]
+ 408 0272 0E2B     		cmp	r3, #14
+ 409 0274 E2D9     		bls	.L10
+ 410              	.LBE6:
+  89:src/main.c    ****     }
+  90:src/main.c    ****     
+  91:src/main.c    ****     Logger_GetStats(&stats);
+ 411              		.loc 1 91 5
+ 412 0276 07F11803 		add	r3, r7, #24
+ 413 027a 1846     		mov	r0, r3
+ 414 027c FFF7FEFF 		bl	Logger_GetStats
+  92:src/main.c    ****     sprintf(buffer, "  Records: %lu\r\n", stats.total_records);
+ 415              		.loc 1 92 5
+ 416 0280 BA69     		ldr	r2, [r7, #24]
+ 417 0282 07F12C03 		add	r3, r7, #44
+ 418 0286 3849     		ldr	r1, .L12+80
+ 419 0288 1846     		mov	r0, r3
+ 420 028a FFF7FEFF 		bl	sprintf
+  93:src/main.c    ****     UART2_Write(buffer);
+ 421              		.loc 1 93 5
+ 422 028e 07F12C03 		add	r3, r7, #44
+ 423 0292 1846     		mov	r0, r3
+ 424 0294 FFF7FEFF 		bl	UART2_Write
+  94:src/main.c    ****     
+  95:src/main.c    ****     Logger_GetOldestRecord(&oldest);
+ 425              		.loc 1 95 5
+ 426 0298 07F10803 		add	r3, r7, #8
+ 427 029c 1846     		mov	r0, r3
+ 428 029e FFF7FEFF 		bl	Logger_GetOldestRecord
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 12
+
+
+  96:src/main.c    ****     Logger_GetNewestRecord(&newest);
+ 429              		.loc 1 96 5
+ 430 02a2 3B46     		mov	r3, r7
+ 431 02a4 1846     		mov	r0, r3
+ 432 02a6 FFF7FEFF 		bl	Logger_GetNewestRecord
+  97:src/main.c    ****     sprintf(buffer, "  Oldest: t=%lu, temp=%.1f°C\r\n", 
+ 433              		.loc 1 97 5
+ 434 02aa BC68     		ldr	r4, [r7, #8]
+  98:src/main.c    ****             oldest.timestamp, oldest.temperature);
+ 435              		.loc 1 98 37
+ 436 02ac FB68     		ldr	r3, [r7, #12]	@ float
+  97:src/main.c    ****     sprintf(buffer, "  Oldest: t=%lu, temp=%.1f°C\r\n", 
+ 437              		.loc 1 97 5
+ 438 02ae 1846     		mov	r0, r3	@ float
+ 439 02b0 FFF7FEFF 		bl	__aeabi_f2d
+ 440 02b4 0246     		mov	r2, r0
+ 441 02b6 0B46     		mov	r3, r1
+ 442 02b8 07F12C00 		add	r0, r7, #44
+ 443 02bc CDE90023 		strd	r2, [sp]
+ 444 02c0 2246     		mov	r2, r4
+ 445 02c2 2449     		ldr	r1, .L12+60
+ 446 02c4 FFF7FEFF 		bl	sprintf
+  99:src/main.c    ****     UART2_Write(buffer);
+ 447              		.loc 1 99 5
+ 448 02c8 07F12C03 		add	r3, r7, #44
+ 449 02cc 1846     		mov	r0, r3
+ 450 02ce FFF7FEFF 		bl	UART2_Write
+ 100:src/main.c    ****     sprintf(buffer, "  Newest: t=%lu, temp=%.1f°C\r\n\r\n", 
+ 451              		.loc 1 100 5
+ 452 02d2 3C68     		ldr	r4, [r7]
+ 101:src/main.c    ****             newest.timestamp, newest.temperature);
+ 453              		.loc 1 101 37
+ 454 02d4 7B68     		ldr	r3, [r7, #4]	@ float
+ 100:src/main.c    ****     sprintf(buffer, "  Newest: t=%lu, temp=%.1f°C\r\n\r\n", 
+ 455              		.loc 1 100 5
+ 456 02d6 1846     		mov	r0, r3	@ float
+ 457 02d8 FFF7FEFF 		bl	__aeabi_f2d
+ 458 02dc 0246     		mov	r2, r0
+ 459 02de 0B46     		mov	r3, r1
+ 460 02e0 07F12C00 		add	r0, r7, #44
+ 461 02e4 CDE90023 		strd	r2, [sp]
+ 462 02e8 2246     		mov	r2, r4
+ 463 02ea 1B49     		ldr	r1, .L12+64
+ 464 02ec FFF7FEFF 		bl	sprintf
+ 102:src/main.c    ****     UART2_Write(buffer);
+ 465              		.loc 1 102 5
+ 466 02f0 07F12C03 		add	r3, r7, #44
+ 467 02f4 1846     		mov	r0, r3
+ 468 02f6 FFF7FEFF 		bl	UART2_Write
+ 103:src/main.c    ****     
+ 104:src/main.c    ****     UART2_Write("========================================\r\n");
+ 469              		.loc 1 104 5
+ 470 02fa 1C48     		ldr	r0, .L12+84
+ 471 02fc FFF7FEFF 		bl	UART2_Write
+ 105:src/main.c    ****     UART2_Write("All tests complete!\r\n");
+ 472              		.loc 1 105 5
+ 473 0300 1B48     		ldr	r0, .L12+88
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 13
+
+
+ 474 0302 FFF7FEFF 		bl	UART2_Write
+ 106:src/main.c    ****     UART2_Write("Circular buffer is working!\r\n");
+ 475              		.loc 1 106 5
+ 476 0306 1B48     		ldr	r0, .L12+92
+ 477 0308 FFF7FEFF 		bl	UART2_Write
+ 107:src/main.c    ****     UART2_Write("========================================\r\n");
+ 478              		.loc 1 107 5
+ 479 030c 1748     		ldr	r0, .L12+84
+ 480 030e FFF7FEFF 		bl	UART2_Write
+ 481              	.L11:
+ 108:src/main.c    ****     
+ 109:src/main.c    ****     while(1);
+ 482              		.loc 1 109 10
+ 483 0312 00BF     		nop
+ 484 0314 FDE7     		b	.L11
+ 485              	.L13:
+ 486 0316 00BF     		.align	2
+ 487              	.L12:
+ 488 0318 00000000 		.word	.LC0
+ 489 031c 30000000 		.word	.LC1
+ 490 0320 4C000000 		.word	.LC2
+ 491 0324 7C000000 		.word	.LC3
+ 492 0328 A0000000 		.word	.LC4
+ 493 032c E0000000 		.word	.LC6
+ 494 0330 FC000000 		.word	.LC7
+ 495 0334 18010000 		.word	.LC8
+ 496 0338 C0000000 		.word	.LC5
+ 497 033c 40010000 		.word	.LC9
+ 498 0340 60010000 		.word	.LC10
+ 499 0344 64010000 		.word	.LC11
+ 500 0348 80010000 		.word	.LC12
+ 501 034c 98010000 		.word	.LC13
+ 502 0350 B8010000 		.word	.LC14
+ 503 0354 DC010000 		.word	.LC15
+ 504 0358 FC010000 		.word	.LC16
+ 505 035c 20020000 		.word	.LC17
+ 506 0360 38020000 		.word	.LC18
+ 507 0364 5C020000 		.word	.LC19
+ 508 0368 90020000 		.word	.LC20
+ 509 036c A4020000 		.word	.LC21
+ 510 0370 D0020000 		.word	.LC22
+ 511 0374 E8020000 		.word	.LC23
+ 512              		.cfi_endproc
+ 513              	.LFE137:
+ 515              		.section	.text.SystemClock_Config,"ax",%progbits
+ 516              		.align	1
+ 517              		.global	SystemClock_Config
+ 518              		.syntax unified
+ 519              		.thumb
+ 520              		.thumb_func
+ 522              	SystemClock_Config:
+ 523              	.LFB138:
+ 110:src/main.c    **** }
+ 111:src/main.c    **** 
+ 112:src/main.c    **** void SystemClock_Config(void)
+ 113:src/main.c    **** {
+ 524              		.loc 1 113 1
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 14
+
+
+ 525              		.cfi_startproc
+ 526              		@ args = 0, pretend = 0, frame = 16
+ 527              		@ frame_needed = 1, uses_anonymous_args = 0
+ 528              		@ link register save eliminated.
+ 529 0000 80B4     		push	{r7}
+ 530              	.LCFI3:
+ 531              		.cfi_def_cfa_offset 4
+ 532              		.cfi_offset 7, -4
+ 533 0002 85B0     		sub	sp, sp, #20
+ 534              	.LCFI4:
+ 535              		.cfi_def_cfa_offset 24
+ 536 0004 00AF     		add	r7, sp, #0
+ 537              	.LCFI5:
+ 538              		.cfi_def_cfa_register 7
+ 114:src/main.c    ****     RCC->CR &= ~RCC_CR_HSEON;
+ 539              		.loc 1 114 8
+ 540 0006 4F4B     		ldr	r3, .L31
+ 541 0008 1B68     		ldr	r3, [r3]
+ 542 000a 4E4A     		ldr	r2, .L31
+ 543              		.loc 1 114 13
+ 544 000c 23F48033 		bic	r3, r3, #65536
+ 545 0010 1360     		str	r3, [r2]
+ 546              	.LBB7:
+ 115:src/main.c    ****     for(volatile uint32_t i = 0; i < 10000; i++);
+ 547              		.loc 1 115 27
+ 548 0012 0023     		movs	r3, #0
+ 549 0014 BB60     		str	r3, [r7, #8]
+ 550              		.loc 1 115 5
+ 551 0016 02E0     		b	.L15
+ 552              	.L16:
+ 553              		.loc 1 115 46 discriminator 3
+ 554 0018 BB68     		ldr	r3, [r7, #8]
+ 555 001a 0133     		adds	r3, r3, #1
+ 556 001c BB60     		str	r3, [r7, #8]
+ 557              	.L15:
+ 558              		.loc 1 115 36 discriminator 1
+ 559 001e BB68     		ldr	r3, [r7, #8]
+ 560 0020 42F20F72 		movw	r2, #9999
+ 561 0024 9342     		cmp	r3, r2
+ 562 0026 F7D9     		bls	.L16
+ 563              	.LBE7:
+ 116:src/main.c    ****     
+ 117:src/main.c    ****     RCC->CR |= RCC_CR_HSEBYP;
+ 564              		.loc 1 117 8
+ 565 0028 464B     		ldr	r3, .L31
+ 566 002a 1B68     		ldr	r3, [r3]
+ 567 002c 454A     		ldr	r2, .L31
+ 568              		.loc 1 117 13
+ 569 002e 43F48023 		orr	r3, r3, #262144
+ 570 0032 1360     		str	r3, [r2]
+ 571              	.LBB8:
+ 118:src/main.c    ****     for(volatile uint32_t i = 0; i < 10000; i++);
+ 572              		.loc 1 118 27
+ 573 0034 0023     		movs	r3, #0
+ 574 0036 7B60     		str	r3, [r7, #4]
+ 575              		.loc 1 118 5
+ 576 0038 02E0     		b	.L17
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 15
+
+
+ 577              	.L18:
+ 578              		.loc 1 118 46 discriminator 3
+ 579 003a 7B68     		ldr	r3, [r7, #4]
+ 580 003c 0133     		adds	r3, r3, #1
+ 581 003e 7B60     		str	r3, [r7, #4]
+ 582              	.L17:
+ 583              		.loc 1 118 36 discriminator 1
+ 584 0040 7B68     		ldr	r3, [r7, #4]
+ 585 0042 42F20F72 		movw	r2, #9999
+ 586 0046 9342     		cmp	r3, r2
+ 587 0048 F7D9     		bls	.L18
+ 588              	.LBE8:
+ 119:src/main.c    ****     RCC->CR |= RCC_CR_HSEON;
+ 589              		.loc 1 119 8
+ 590 004a 3E4B     		ldr	r3, .L31
+ 591 004c 1B68     		ldr	r3, [r3]
+ 592 004e 3D4A     		ldr	r2, .L31
+ 593              		.loc 1 119 13
+ 594 0050 43F48033 		orr	r3, r3, #65536
+ 595 0054 1360     		str	r3, [r2]
+ 120:src/main.c    ****     
+ 121:src/main.c    ****     volatile uint32_t timeout = 50000000;
+ 596              		.loc 1 121 23
+ 597 0056 3C4B     		ldr	r3, .L31+4
+ 598 0058 FB60     		str	r3, [r7, #12]
+ 122:src/main.c    ****     while(!(RCC->CR & RCC_CR_HSERDY)) {
+ 599              		.loc 1 122 10
+ 600 005a 04E0     		b	.L19
+ 601              	.L21:
+ 123:src/main.c    ****         if(--timeout == 0) return;
+ 602              		.loc 1 123 12
+ 603 005c FB68     		ldr	r3, [r7, #12]
+ 604 005e 013B     		subs	r3, r3, #1
+ 605              		.loc 1 123 11
+ 606 0060 FB60     		str	r3, [r7, #12]
+ 607 0062 002B     		cmp	r3, #0
+ 608 0064 64D0     		beq	.L28
+ 609              	.L19:
+ 122:src/main.c    ****     while(!(RCC->CR & RCC_CR_HSERDY)) {
+ 610              		.loc 1 122 16
+ 611 0066 374B     		ldr	r3, .L31
+ 612 0068 1B68     		ldr	r3, [r3]
+ 122:src/main.c    ****     while(!(RCC->CR & RCC_CR_HSERDY)) {
+ 613              		.loc 1 122 21
+ 614 006a 03F40033 		and	r3, r3, #131072
+ 122:src/main.c    ****     while(!(RCC->CR & RCC_CR_HSERDY)) {
+ 615              		.loc 1 122 11
+ 616 006e 002B     		cmp	r3, #0
+ 617 0070 F4D0     		beq	.L21
+ 124:src/main.c    ****     }
+ 125:src/main.c    ****     
+ 126:src/main.c    ****     RCC->CR &= ~RCC_CR_PLLON;
+ 618              		.loc 1 126 8
+ 619 0072 344B     		ldr	r3, .L31
+ 620 0074 1B68     		ldr	r3, [r3]
+ 621 0076 334A     		ldr	r2, .L31
+ 622              		.loc 1 126 13
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 16
+
+
+ 623 0078 23F08073 		bic	r3, r3, #16777216
+ 624 007c 1360     		str	r3, [r2]
+ 625              	.LBB9:
+ 127:src/main.c    ****     for(volatile uint32_t i = 0; i < 1000; i++);
+ 626              		.loc 1 127 27
+ 627 007e 0023     		movs	r3, #0
+ 628 0080 3B60     		str	r3, [r7]
+ 629              		.loc 1 127 5
+ 630 0082 02E0     		b	.L22
+ 631              	.L23:
+ 632              		.loc 1 127 45 discriminator 3
+ 633 0084 3B68     		ldr	r3, [r7]
+ 634 0086 0133     		adds	r3, r3, #1
+ 635 0088 3B60     		str	r3, [r7]
+ 636              	.L22:
+ 637              		.loc 1 127 36 discriminator 1
+ 638 008a 3B68     		ldr	r3, [r7]
+ 639 008c B3F57A7F 		cmp	r3, #1000
+ 640 0090 F8D3     		bcc	.L23
+ 641              	.LBE9:
+ 128:src/main.c    ****     
+ 129:src/main.c    ****     FLASH->ACR = FLASH_ACR_LATENCY_3WS;
+ 642              		.loc 1 129 10
+ 643 0092 2E4B     		ldr	r3, .L31+8
+ 644              		.loc 1 129 16
+ 645 0094 0322     		movs	r2, #3
+ 646 0096 1A60     		str	r2, [r3]
+ 130:src/main.c    ****     FLASH->ACR |= FLASH_ACR_PRFTEN | FLASH_ACR_ICEN | FLASH_ACR_DCEN;
+ 647              		.loc 1 130 10
+ 648 0098 2C4B     		ldr	r3, .L31+8
+ 649 009a 1B68     		ldr	r3, [r3]
+ 650 009c 2B4A     		ldr	r2, .L31+8
+ 651              		.loc 1 130 16
+ 652 009e 43F4E063 		orr	r3, r3, #1792
+ 653 00a2 1360     		str	r3, [r2]
+ 131:src/main.c    ****     
+ 132:src/main.c    ****     RCC->PLLCFGR = 0;
+ 654              		.loc 1 132 8
+ 655 00a4 274B     		ldr	r3, .L31
+ 656              		.loc 1 132 18
+ 657 00a6 0022     		movs	r2, #0
+ 658 00a8 5A60     		str	r2, [r3, #4]
+ 133:src/main.c    ****     RCC->PLLCFGR = (4 << 0) | (100 << 6) | (0 << 16) | (1 << 22);
+ 659              		.loc 1 133 8
+ 660 00aa 264B     		ldr	r3, .L31
+ 661              		.loc 1 133 18
+ 662 00ac 284A     		ldr	r2, .L31+12
+ 663 00ae 5A60     		str	r2, [r3, #4]
+ 134:src/main.c    ****     
+ 135:src/main.c    ****     RCC->CR |= RCC_CR_PLLON;
+ 664              		.loc 1 135 8
+ 665 00b0 244B     		ldr	r3, .L31
+ 666 00b2 1B68     		ldr	r3, [r3]
+ 667 00b4 234A     		ldr	r2, .L31
+ 668              		.loc 1 135 13
+ 669 00b6 43F08073 		orr	r3, r3, #16777216
+ 670 00ba 1360     		str	r3, [r2]
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 17
+
+
+ 136:src/main.c    ****     timeout = 50000000;
+ 671              		.loc 1 136 13
+ 672 00bc 224B     		ldr	r3, .L31+4
+ 673 00be FB60     		str	r3, [r7, #12]
+ 137:src/main.c    ****     while(!(RCC->CR & RCC_CR_PLLRDY)) {
+ 674              		.loc 1 137 10
+ 675 00c0 04E0     		b	.L24
+ 676              	.L25:
+ 138:src/main.c    ****         if(--timeout == 0) return;
+ 677              		.loc 1 138 12
+ 678 00c2 FB68     		ldr	r3, [r7, #12]
+ 679 00c4 013B     		subs	r3, r3, #1
+ 680              		.loc 1 138 11
+ 681 00c6 FB60     		str	r3, [r7, #12]
+ 682 00c8 002B     		cmp	r3, #0
+ 683 00ca 33D0     		beq	.L29
+ 684              	.L24:
+ 137:src/main.c    ****     while(!(RCC->CR & RCC_CR_PLLRDY)) {
+ 685              		.loc 1 137 16
+ 686 00cc 1D4B     		ldr	r3, .L31
+ 687 00ce 1B68     		ldr	r3, [r3]
+ 137:src/main.c    ****     while(!(RCC->CR & RCC_CR_PLLRDY)) {
+ 688              		.loc 1 137 21
+ 689 00d0 03F00073 		and	r3, r3, #33554432
+ 137:src/main.c    ****     while(!(RCC->CR & RCC_CR_PLLRDY)) {
+ 690              		.loc 1 137 11
+ 691 00d4 002B     		cmp	r3, #0
+ 692 00d6 F4D0     		beq	.L25
+ 139:src/main.c    ****     }
+ 140:src/main.c    ****     
+ 141:src/main.c    ****     RCC->CFGR &= ~(RCC_CFGR_HPRE | RCC_CFGR_PPRE1 | RCC_CFGR_PPRE2);
+ 693              		.loc 1 141 8
+ 694 00d8 1A4B     		ldr	r3, .L31
+ 695 00da 9B68     		ldr	r3, [r3, #8]
+ 696 00dc 194A     		ldr	r2, .L31
+ 697              		.loc 1 141 15
+ 698 00de 23F47C43 		bic	r3, r3, #64512
+ 699 00e2 23F0F003 		bic	r3, r3, #240
+ 700 00e6 9360     		str	r3, [r2, #8]
+ 142:src/main.c    ****     RCC->CFGR |= (0x04 << 10);
+ 701              		.loc 1 142 8
+ 702 00e8 164B     		ldr	r3, .L31
+ 703 00ea 9B68     		ldr	r3, [r3, #8]
+ 704 00ec 154A     		ldr	r2, .L31
+ 705              		.loc 1 142 15
+ 706 00ee 43F48053 		orr	r3, r3, #4096
+ 707 00f2 9360     		str	r3, [r2, #8]
+ 143:src/main.c    ****     
+ 144:src/main.c    ****     RCC->CFGR &= ~RCC_CFGR_SW;
+ 708              		.loc 1 144 8
+ 709 00f4 134B     		ldr	r3, .L31
+ 710 00f6 9B68     		ldr	r3, [r3, #8]
+ 711 00f8 124A     		ldr	r2, .L31
+ 712              		.loc 1 144 15
+ 713 00fa 23F00303 		bic	r3, r3, #3
+ 714 00fe 9360     		str	r3, [r2, #8]
+ 145:src/main.c    ****     RCC->CFGR |= (0x02 << 0);
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 18
+
+
+ 715              		.loc 1 145 8
+ 716 0100 104B     		ldr	r3, .L31
+ 717 0102 9B68     		ldr	r3, [r3, #8]
+ 718 0104 0F4A     		ldr	r2, .L31
+ 719              		.loc 1 145 15
+ 720 0106 43F00203 		orr	r3, r3, #2
+ 721 010a 9360     		str	r3, [r2, #8]
+ 146:src/main.c    ****     timeout = 50000000;
+ 722              		.loc 1 146 13
+ 723 010c 0E4B     		ldr	r3, .L31+4
+ 724 010e FB60     		str	r3, [r7, #12]
+ 147:src/main.c    ****     while((RCC->CFGR & RCC_CFGR_SWS) != (0x02 << 2)) {
+ 725              		.loc 1 147 10
+ 726 0110 04E0     		b	.L26
+ 727              	.L27:
+ 148:src/main.c    ****         if(--timeout == 0) return;
+ 728              		.loc 1 148 12
+ 729 0112 FB68     		ldr	r3, [r7, #12]
+ 730 0114 013B     		subs	r3, r3, #1
+ 731              		.loc 1 148 11
+ 732 0116 FB60     		str	r3, [r7, #12]
+ 733 0118 002B     		cmp	r3, #0
+ 734 011a 0DD0     		beq	.L30
+ 735              	.L26:
+ 147:src/main.c    ****     while((RCC->CFGR & RCC_CFGR_SWS) != (0x02 << 2)) {
+ 736              		.loc 1 147 15
+ 737 011c 094B     		ldr	r3, .L31
+ 738 011e 9B68     		ldr	r3, [r3, #8]
+ 147:src/main.c    ****     while((RCC->CFGR & RCC_CFGR_SWS) != (0x02 << 2)) {
+ 739              		.loc 1 147 22
+ 740 0120 03F00C03 		and	r3, r3, #12
+ 147:src/main.c    ****     while((RCC->CFGR & RCC_CFGR_SWS) != (0x02 << 2)) {
+ 741              		.loc 1 147 38
+ 742 0124 082B     		cmp	r3, #8
+ 743 0126 F4D1     		bne	.L27
+ 149:src/main.c    ****     }
+ 150:src/main.c    ****     
+ 151:src/main.c    ****     SystemCoreClock = 100000000;
+ 744              		.loc 1 151 21
+ 745 0128 0A4B     		ldr	r3, .L31+16
+ 746 012a 0B4A     		ldr	r2, .L31+20
+ 747 012c 1A60     		str	r2, [r3]
+ 748 012e 04E0     		b	.L14
+ 749              	.L28:
+ 123:src/main.c    ****     }
+ 750              		.loc 1 123 28
+ 751 0130 00BF     		nop
+ 752 0132 02E0     		b	.L14
+ 753              	.L29:
+ 138:src/main.c    ****     }
+ 754              		.loc 1 138 28
+ 755 0134 00BF     		nop
+ 756 0136 00E0     		b	.L14
+ 757              	.L30:
+ 148:src/main.c    ****     }
+ 758              		.loc 1 148 28
+ 759 0138 00BF     		nop
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 19
+
+
+ 760              	.L14:
+ 152:src/main.c    **** }...
+ 761              		.loc 1 152 1
+ 762 013a 1437     		adds	r7, r7, #20
+ 763              	.LCFI6:
+ 764              		.cfi_def_cfa_offset 4
+ 765 013c BD46     		mov	sp, r7
+ 766              	.LCFI7:
+ 767              		.cfi_def_cfa_register 13
+ 768              		@ sp needed
+ 769 013e 5DF8047B 		ldr	r7, [sp], #4
+ 770              	.LCFI8:
+ 771              		.cfi_restore 7
+ 772              		.cfi_def_cfa_offset 0
+ 773 0142 7047     		bx	lr
+ 774              	.L32:
+ 775              		.align	2
+ 776              	.L31:
+ 777 0144 00380240 		.word	1073887232
+ 778 0148 80F0FA02 		.word	50000000
+ 779 014c 003C0240 		.word	1073888256
+ 780 0150 04194000 		.word	4200708
+ 781 0154 00000000 		.word	SystemCoreClock
+ 782 0158 00E1F505 		.word	100000000
+ 783              		.cfi_endproc
+ 784              	.LFE138:
+ 786              		.text
+ 787              	.Letext0:
+ 788              		.file 2 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 789              		.file 3 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 790              		.file 4 "CMSIS/Include/stm32f411xe.h"
+ 791              		.file 5 "inc/data_logger.h"
+ 792              		.file 6 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 793              		.file 7 "inc/uart.h"
+ 794              		.file 8 "CMSIS/Include/system_stm32f4xx.h"
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 20
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s:21     .rodata:00000000 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s:99     .text.main:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s:105    .text.main:00000000 main
+C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s:522    .text.SystemClock_Config:00000000 SystemClock_Config
+C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s:488    .text.main:00000318 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s:516    .text.SystemClock_Config:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s:777    .text.SystemClock_Config:00000144 $d
+                           .group:00000000 wm4.0.dbc8e8b953f8f2152041155eeedd4623
+                           .group:00000000 wm4.stm32f411xe.h.34.f2908321cbbda12187706c23063bbc28
+                           .group:00000000 wm4._newlib_version.h.4.411db44ea2338a62eca2f0777f81481b
+                           .group:00000000 wm4.features.h.33.e0c9f337c65cb9f22ed5f23d082bc78b
+                           .group:00000000 wm4._default_types.h.15.247e5cd201eca3442cbf5404108c4935
+                           .group:00000000 wm4._intsup.h.10.48bafbb683905c4daa4565a85aeeb264
+                           .group:00000000 wm4._stdint.h.10.c24fa3af3bc1706662bb5593a907e841
+                           .group:00000000 wm4.stdint.h.23.d53047a68f4a85177f80b422d52785ed
+                           .group:00000000 wm4.cmsis_version.h.32.0ac195c83bb4537824e6ad1c47474b79
+                           .group:00000000 wm4.core_cm4.h.66.d954c01095d518cd043caf62225efced
+                           .group:00000000 wm4.cmsis_gcc.h.26.ec732d7dec3e44b4b15b499f7fbfba3f
+                           .group:00000000 wm4.core_cm4.h.186.369ba2229bf6f92b71e2ad1ae8388018
+                           .group:00000000 wm4.mpu_armv7.h.32.83326921a797fa9d6f70449916b4b839
+                           .group:00000000 wm4.stm32f411xe.h.636.37cf950cfbbaac9e193dbe2b79c3e749
+                           .group:00000000 wm4.uart.h.11.8e962469a4ec6f73f78f9aa47d4bdc62
+                           .group:00000000 wm4.data_logger.h.27.5f4ec4780c14535e532a9bc30f6e5da9
+                           .group:00000000 wm4.newlib.h.7.d92c3fcef74a31e0d5308877d46e9786
+                           .group:00000000 wm4.ieeefp.h.77.5ad60f72ea25fc152400b550ac118212
+                           .group:00000000 wm4.config.h.224.88344135d9de3e7ea139102cd6493448
+                           .group:00000000 wm4._ansi.h.31.de524f58584151836e90d8620a16f8e8
+                           .group:00000000 wm4.stdio.h.31.7c0e28c411445f3f9c5b11accf882760
+                           .group:00000000 wm4.stddef.h.185.cbb642e1ccd385e8aa504b15cb7fb086
+                           .group:00000000 wm4.cdefs.h.49.70fc7af612f78ddcace70fdd90b5623b
+                           .group:00000000 wm4.stddef.h.39.6817658cc6bc4c7c8354d2009e4a5777
+                           .group:00000000 wm4.stdarg.h.34.3a23a216c0c293b3d2ea2e89281481e6
+                           .group:00000000 wm4._types.h.20.dd0d04dca3800a0d2a6129b87f3adbb2
+                           .group:00000000 wm4.stddef.h.158.6f8e08a347b1cff664332fa350bfceb3
+                           .group:00000000 wm4._types.h.127.3bdfe3ff8ea2d0985b03d9cbe93480e3
+                           .group:00000000 wm4.reent.h.18.25503cdc8b7e55dd0d6ea7b3e5af7a03
+                           .group:00000000 wm4.lock.h.2.1461d1fff82dffe8bfddc23307f6484f
+                           .group:00000000 wm4.reent.h.78.390de510207922ae4defb78c0f450fc3
+                           .group:00000000 wm4.assert.h.11.db24e541f16414db224bf986d21017e2
+                           .group:00000000 wm4.reent.h.463.ea06f504d21c8c4258c6fe87e50d6d65
+                           .group:00000000 wm4.stdio.h.67.0cf8a9c281ab0b348aef5c02e7e48825
+                           .group:00000000 wm4.stdio.h.2.4aa87247282eca6c8f36f9de33d8df1a
+                           .group:00000000 wm4.stdio.h.87.408e5d973372126daeef099c555b2753
+
+UNDEFINED SYMBOLS
+__aeabi_f2d
+UART2_Init
+UART2_Write
+Logger_Init
+Logger_IsInitialized
+Logger_GetCapacity
+sprintf
+Logger_AddRecord
+Logger_GetStats
+Logger_GetRecord
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccSjhCjj.s 			page 21
+
+
+Logger_GetOldestRecord
+Logger_GetNewestRecord
+Logger_Clear
+SystemCoreClock

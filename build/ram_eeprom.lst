@@ -1,0 +1,623 @@
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 6
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"ram_eeprom.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "src/ram_eeprom.c"
+  20              		.section	.bss.ram_storage,"aw",%nobits
+  21              		.align	2
+  24              	ram_storage:
+  25 0000 00000000 		.space	32768
+  25      00000000 
+  25      00000000 
+  25      00000000 
+  25      00000000 
+  26              		.section	.text.AT24C256_Init,"ax",%progbits
+  27              		.align	1
+  28              		.global	AT24C256_Init
+  29              		.syntax unified
+  30              		.thumb
+  31              		.thumb_func
+  33              	AT24C256_Init:
+  34              	.LFB0:
+   1:src/ram_eeprom.c **** /* ram_eeprom.c - RAM-based EEPROM Emulation
+   2:src/ram_eeprom.c ****  * 
+   3:src/ram_eeprom.c ****  * Drop-in replacement for AT24C256 using RAM instead of I2C EEPROM
+   4:src/ram_eeprom.c ****  * - Same interface as at24c256.c
+   5:src/ram_eeprom.c ****  * - Data stored in 32KB RAM array
+   6:src/ram_eeprom.c ****  * - Simulates write delays
+   7:src/ram_eeprom.c ****  * - Perfect for testing/development
+   8:src/ram_eeprom.c ****  * 
+   9:src/ram_eeprom.c ****  * LIMITATION: Data lost on power cycle (RAM is volatile)
+  10:src/ram_eeprom.c ****  * BENEFIT: Guaranteed to work, no hardware issues
+  11:src/ram_eeprom.c ****  */
+  12:src/ram_eeprom.c **** 
+  13:src/ram_eeprom.c **** #include "at24c256.h"
+  14:src/ram_eeprom.c **** #include <string.h>
+  15:src/ram_eeprom.c **** 
+  16:src/ram_eeprom.c **** // 32KB RAM array to emulate EEPROM storage
+  17:src/ram_eeprom.c **** static uint8_t ram_storage[32768];
+  18:src/ram_eeprom.c **** 
+  19:src/ram_eeprom.c **** /* Initialize RAM EEPROM
+  20:src/ram_eeprom.c ****  * Sets all bytes to 0xFF (like factory-fresh EEPROM)
+  21:src/ram_eeprom.c ****  */
+  22:src/ram_eeprom.c **** uint8_t AT24C256_Init(void)
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 2
+
+
+  23:src/ram_eeprom.c **** {
+  35              		.loc 1 23 1
+  36              		.cfi_startproc
+  37              		@ args = 0, pretend = 0, frame = 0
+  38              		@ frame_needed = 1, uses_anonymous_args = 0
+  39 0000 80B5     		push	{r7, lr}
+  40              	.LCFI0:
+  41              		.cfi_def_cfa_offset 8
+  42              		.cfi_offset 7, -8
+  43              		.cfi_offset 14, -4
+  44 0002 00AF     		add	r7, sp, #0
+  45              	.LCFI1:
+  46              		.cfi_def_cfa_register 7
+  24:src/ram_eeprom.c ****     // Initialize to 0xFF (erased state)
+  25:src/ram_eeprom.c ****     memset(ram_storage, 0xFF, sizeof(ram_storage));
+  47              		.loc 1 25 5
+  48 0004 4FF40042 		mov	r2, #32768
+  49 0008 FF21     		movs	r1, #255
+  50 000a 0348     		ldr	r0, .L3
+  51 000c FFF7FEFF 		bl	memset
+  26:src/ram_eeprom.c ****     return 1;  // Always succeeds
+  52              		.loc 1 26 12
+  53 0010 0123     		movs	r3, #1
+  27:src/ram_eeprom.c **** }
+  54              		.loc 1 27 1
+  55 0012 1846     		mov	r0, r3
+  56 0014 80BD     		pop	{r7, pc}
+  57              	.L4:
+  58 0016 00BF     		.align	2
+  59              	.L3:
+  60 0018 00000000 		.word	ram_storage
+  61              		.cfi_endproc
+  62              	.LFE0:
+  64              		.section	.text.AT24C256_WriteByte,"ax",%progbits
+  65              		.align	1
+  66              		.global	AT24C256_WriteByte
+  67              		.syntax unified
+  68              		.thumb
+  69              		.thumb_func
+  71              	AT24C256_WriteByte:
+  72              	.LFB1:
+  28:src/ram_eeprom.c **** 
+  29:src/ram_eeprom.c **** /* Write single byte to RAM
+  30:src/ram_eeprom.c ****  * Simulates 5ms write delay like real EEPROM
+  31:src/ram_eeprom.c ****  */
+  32:src/ram_eeprom.c **** void AT24C256_WriteByte(uint16_t address, uint8_t data)
+  33:src/ram_eeprom.c **** {
+  73              		.loc 1 33 1
+  74              		.cfi_startproc
+  75              		@ args = 0, pretend = 0, frame = 16
+  76              		@ frame_needed = 1, uses_anonymous_args = 0
+  77              		@ link register save eliminated.
+  78 0000 80B4     		push	{r7}
+  79              	.LCFI2:
+  80              		.cfi_def_cfa_offset 4
+  81              		.cfi_offset 7, -4
+  82 0002 85B0     		sub	sp, sp, #20
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 3
+
+
+  83              	.LCFI3:
+  84              		.cfi_def_cfa_offset 24
+  85 0004 00AF     		add	r7, sp, #0
+  86              	.LCFI4:
+  87              		.cfi_def_cfa_register 7
+  88 0006 0346     		mov	r3, r0
+  89 0008 0A46     		mov	r2, r1
+  90 000a FB80     		strh	r3, [r7, #6]	@ movhi
+  91 000c 1346     		mov	r3, r2
+  92 000e 7B71     		strb	r3, [r7, #5]
+  34:src/ram_eeprom.c ****     // Bounds check
+  35:src/ram_eeprom.c ****     if(address < sizeof(ram_storage)) {
+  93              		.loc 1 35 16
+  94 0010 B7F90630 		ldrsh	r3, [r7, #6]
+  95              		.loc 1 35 7
+  96 0014 002B     		cmp	r3, #0
+  97 0016 03DB     		blt	.L6
+  36:src/ram_eeprom.c ****         ram_storage[address] = data;
+  98              		.loc 1 36 20
+  99 0018 FB88     		ldrh	r3, [r7, #6]
+ 100              		.loc 1 36 30
+ 101 001a 0A49     		ldr	r1, .L9
+ 102 001c 7A79     		ldrb	r2, [r7, #5]
+ 103 001e CA54     		strb	r2, [r1, r3]
+ 104              	.L6:
+ 105              	.LBB2:
+  37:src/ram_eeprom.c ****     }
+  38:src/ram_eeprom.c ****     
+  39:src/ram_eeprom.c ****     // Simulate EEPROM write delay (~5ms)
+  40:src/ram_eeprom.c ****     for(volatile uint32_t i = 0; i < 100000; i++);
+ 106              		.loc 1 40 27
+ 107 0020 0023     		movs	r3, #0
+ 108 0022 FB60     		str	r3, [r7, #12]
+ 109              		.loc 1 40 5
+ 110 0024 02E0     		b	.L7
+ 111              	.L8:
+ 112              		.loc 1 40 47 discriminator 3
+ 113 0026 FB68     		ldr	r3, [r7, #12]
+ 114 0028 0133     		adds	r3, r3, #1
+ 115 002a FB60     		str	r3, [r7, #12]
+ 116              	.L7:
+ 117              		.loc 1 40 36 discriminator 1
+ 118 002c FB68     		ldr	r3, [r7, #12]
+ 119 002e 064A     		ldr	r2, .L9+4
+ 120 0030 9342     		cmp	r3, r2
+ 121 0032 F8D9     		bls	.L8
+ 122              	.LBE2:
+  41:src/ram_eeprom.c **** }
+ 123              		.loc 1 41 1
+ 124 0034 00BF     		nop
+ 125 0036 00BF     		nop
+ 126 0038 1437     		adds	r7, r7, #20
+ 127              	.LCFI5:
+ 128              		.cfi_def_cfa_offset 4
+ 129 003a BD46     		mov	sp, r7
+ 130              	.LCFI6:
+ 131              		.cfi_def_cfa_register 13
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 4
+
+
+ 132              		@ sp needed
+ 133 003c 5DF8047B 		ldr	r7, [sp], #4
+ 134              	.LCFI7:
+ 135              		.cfi_restore 7
+ 136              		.cfi_def_cfa_offset 0
+ 137 0040 7047     		bx	lr
+ 138              	.L10:
+ 139 0042 00BF     		.align	2
+ 140              	.L9:
+ 141 0044 00000000 		.word	ram_storage
+ 142 0048 9F860100 		.word	99999
+ 143              		.cfi_endproc
+ 144              	.LFE1:
+ 146              		.section	.text.AT24C256_ReadByte,"ax",%progbits
+ 147              		.align	1
+ 148              		.global	AT24C256_ReadByte
+ 149              		.syntax unified
+ 150              		.thumb
+ 151              		.thumb_func
+ 153              	AT24C256_ReadByte:
+ 154              	.LFB2:
+  42:src/ram_eeprom.c **** 
+  43:src/ram_eeprom.c **** /* Read single byte from RAM
+  44:src/ram_eeprom.c ****  * No delay needed (reads are immediate)
+  45:src/ram_eeprom.c ****  */
+  46:src/ram_eeprom.c **** uint8_t AT24C256_ReadByte(uint16_t address)
+  47:src/ram_eeprom.c **** {
+ 155              		.loc 1 47 1
+ 156              		.cfi_startproc
+ 157              		@ args = 0, pretend = 0, frame = 8
+ 158              		@ frame_needed = 1, uses_anonymous_args = 0
+ 159              		@ link register save eliminated.
+ 160 0000 80B4     		push	{r7}
+ 161              	.LCFI8:
+ 162              		.cfi_def_cfa_offset 4
+ 163              		.cfi_offset 7, -4
+ 164 0002 83B0     		sub	sp, sp, #12
+ 165              	.LCFI9:
+ 166              		.cfi_def_cfa_offset 16
+ 167 0004 00AF     		add	r7, sp, #0
+ 168              	.LCFI10:
+ 169              		.cfi_def_cfa_register 7
+ 170 0006 0346     		mov	r3, r0
+ 171 0008 FB80     		strh	r3, [r7, #6]	@ movhi
+  48:src/ram_eeprom.c ****     // Bounds check
+  49:src/ram_eeprom.c ****     if(address < sizeof(ram_storage)) {
+ 172              		.loc 1 49 16
+ 173 000a B7F90630 		ldrsh	r3, [r7, #6]
+ 174              		.loc 1 49 7
+ 175 000e 002B     		cmp	r3, #0
+ 176 0010 03DB     		blt	.L12
+  50:src/ram_eeprom.c ****         return ram_storage[address];
+ 177              		.loc 1 50 27
+ 178 0012 FB88     		ldrh	r3, [r7, #6]
+ 179 0014 044A     		ldr	r2, .L14
+ 180 0016 D35C     		ldrb	r3, [r2, r3]	@ zero_extendqisi2
+ 181 0018 00E0     		b	.L13
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 5
+
+
+ 182              	.L12:
+  51:src/ram_eeprom.c ****     }
+  52:src/ram_eeprom.c ****     return 0xFF;  // Return default value if out of bounds
+ 183              		.loc 1 52 12
+ 184 001a FF23     		movs	r3, #255
+ 185              	.L13:
+  53:src/ram_eeprom.c **** }
+ 186              		.loc 1 53 1
+ 187 001c 1846     		mov	r0, r3
+ 188 001e 0C37     		adds	r7, r7, #12
+ 189              	.LCFI11:
+ 190              		.cfi_def_cfa_offset 4
+ 191 0020 BD46     		mov	sp, r7
+ 192              	.LCFI12:
+ 193              		.cfi_def_cfa_register 13
+ 194              		@ sp needed
+ 195 0022 5DF8047B 		ldr	r7, [sp], #4
+ 196              	.LCFI13:
+ 197              		.cfi_restore 7
+ 198              		.cfi_def_cfa_offset 0
+ 199 0026 7047     		bx	lr
+ 200              	.L15:
+ 201              		.align	2
+ 202              	.L14:
+ 203 0028 00000000 		.word	ram_storage
+ 204              		.cfi_endproc
+ 205              	.LFE2:
+ 207              		.section	.text.AT24C256_WritePage,"ax",%progbits
+ 208              		.align	1
+ 209              		.global	AT24C256_WritePage
+ 210              		.syntax unified
+ 211              		.thumb
+ 212              		.thumb_func
+ 214              	AT24C256_WritePage:
+ 215              	.LFB3:
+  54:src/ram_eeprom.c **** 
+  55:src/ram_eeprom.c **** /* Write page to RAM
+  56:src/ram_eeprom.c ****  * Simulates page write with single delay
+  57:src/ram_eeprom.c ****  */
+  58:src/ram_eeprom.c **** void AT24C256_WritePage(uint16_t address, uint8_t *data, uint16_t length)
+  59:src/ram_eeprom.c **** {
+ 216              		.loc 1 59 1
+ 217              		.cfi_startproc
+ 218              		@ args = 0, pretend = 0, frame = 16
+ 219              		@ frame_needed = 1, uses_anonymous_args = 0
+ 220              		@ link register save eliminated.
+ 221 0000 80B4     		push	{r7}
+ 222              	.LCFI14:
+ 223              		.cfi_def_cfa_offset 4
+ 224              		.cfi_offset 7, -4
+ 225 0002 85B0     		sub	sp, sp, #20
+ 226              	.LCFI15:
+ 227              		.cfi_def_cfa_offset 24
+ 228 0004 00AF     		add	r7, sp, #0
+ 229              	.LCFI16:
+ 230              		.cfi_def_cfa_register 7
+ 231 0006 0346     		mov	r3, r0
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 6
+
+
+ 232 0008 3960     		str	r1, [r7]
+ 233 000a FB80     		strh	r3, [r7, #6]	@ movhi
+ 234 000c 1346     		mov	r3, r2	@ movhi
+ 235 000e BB80     		strh	r3, [r7, #4]	@ movhi
+ 236              	.LBB3:
+  60:src/ram_eeprom.c ****     // Write all bytes
+  61:src/ram_eeprom.c ****     for(uint16_t i = 0; i < length; i++) {
+ 237              		.loc 1 61 18
+ 238 0010 0023     		movs	r3, #0
+ 239 0012 FB81     		strh	r3, [r7, #14]	@ movhi
+ 240              		.loc 1 61 5
+ 241 0014 11E0     		b	.L17
+ 242              	.L19:
+  62:src/ram_eeprom.c ****         if((address + i) < sizeof(ram_storage)) {
+ 243              		.loc 1 62 21
+ 244 0016 FA88     		ldrh	r2, [r7, #6]
+ 245 0018 FB89     		ldrh	r3, [r7, #14]
+ 246 001a 1344     		add	r3, r3, r2
+ 247              		.loc 1 62 11
+ 248 001c B3F5004F 		cmp	r3, #32768
+ 249 0020 08D2     		bcs	.L18
+  63:src/ram_eeprom.c ****             ram_storage[address + i] = data[i];
+ 250              		.loc 1 63 44
+ 251 0022 FB89     		ldrh	r3, [r7, #14]
+ 252 0024 3A68     		ldr	r2, [r7]
+ 253 0026 1A44     		add	r2, r2, r3
+ 254              		.loc 1 63 33
+ 255 0028 F988     		ldrh	r1, [r7, #6]
+ 256 002a FB89     		ldrh	r3, [r7, #14]
+ 257 002c 0B44     		add	r3, r3, r1
+ 258              		.loc 1 63 44
+ 259 002e 1178     		ldrb	r1, [r2]	@ zero_extendqisi2
+ 260              		.loc 1 63 38
+ 261 0030 0C4A     		ldr	r2, .L22
+ 262 0032 D154     		strb	r1, [r2, r3]
+ 263              	.L18:
+  61:src/ram_eeprom.c ****         if((address + i) < sizeof(ram_storage)) {
+ 264              		.loc 1 61 38 discriminator 2
+ 265 0034 FB89     		ldrh	r3, [r7, #14]
+ 266 0036 0133     		adds	r3, r3, #1
+ 267 0038 FB81     		strh	r3, [r7, #14]	@ movhi
+ 268              	.L17:
+  61:src/ram_eeprom.c ****         if((address + i) < sizeof(ram_storage)) {
+ 269              		.loc 1 61 27 discriminator 1
+ 270 003a FA89     		ldrh	r2, [r7, #14]
+ 271 003c BB88     		ldrh	r3, [r7, #4]
+ 272 003e 9A42     		cmp	r2, r3
+ 273 0040 E9D3     		bcc	.L19
+ 274              	.LBE3:
+ 275              	.LBB4:
+  64:src/ram_eeprom.c ****         }
+  65:src/ram_eeprom.c ****     }
+  66:src/ram_eeprom.c ****     
+  67:src/ram_eeprom.c ****     // Simulate EEPROM page write delay (~5ms)
+  68:src/ram_eeprom.c ****     for(volatile uint32_t i = 0; i < 100000; i++);
+ 276              		.loc 1 68 27
+ 277 0042 0023     		movs	r3, #0
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 7
+
+
+ 278 0044 BB60     		str	r3, [r7, #8]
+ 279              		.loc 1 68 5
+ 280 0046 02E0     		b	.L20
+ 281              	.L21:
+ 282              		.loc 1 68 47 discriminator 3
+ 283 0048 BB68     		ldr	r3, [r7, #8]
+ 284 004a 0133     		adds	r3, r3, #1
+ 285 004c BB60     		str	r3, [r7, #8]
+ 286              	.L20:
+ 287              		.loc 1 68 36 discriminator 1
+ 288 004e BB68     		ldr	r3, [r7, #8]
+ 289 0050 054A     		ldr	r2, .L22+4
+ 290 0052 9342     		cmp	r3, r2
+ 291 0054 F8D9     		bls	.L21
+ 292              	.LBE4:
+  69:src/ram_eeprom.c **** }
+ 293              		.loc 1 69 1
+ 294 0056 00BF     		nop
+ 295 0058 00BF     		nop
+ 296 005a 1437     		adds	r7, r7, #20
+ 297              	.LCFI17:
+ 298              		.cfi_def_cfa_offset 4
+ 299 005c BD46     		mov	sp, r7
+ 300              	.LCFI18:
+ 301              		.cfi_def_cfa_register 13
+ 302              		@ sp needed
+ 303 005e 5DF8047B 		ldr	r7, [sp], #4
+ 304              	.LCFI19:
+ 305              		.cfi_restore 7
+ 306              		.cfi_def_cfa_offset 0
+ 307 0062 7047     		bx	lr
+ 308              	.L23:
+ 309              		.align	2
+ 310              	.L22:
+ 311 0064 00000000 		.word	ram_storage
+ 312 0068 9F860100 		.word	99999
+ 313              		.cfi_endproc
+ 314              	.LFE3:
+ 316              		.section	.text.AT24C256_ReadBytes,"ax",%progbits
+ 317              		.align	1
+ 318              		.global	AT24C256_ReadBytes
+ 319              		.syntax unified
+ 320              		.thumb
+ 321              		.thumb_func
+ 323              	AT24C256_ReadBytes:
+ 324              	.LFB4:
+  70:src/ram_eeprom.c **** 
+  71:src/ram_eeprom.c **** /* Read multiple bytes from RAM
+  72:src/ram_eeprom.c ****  * No delay needed
+  73:src/ram_eeprom.c ****  */
+  74:src/ram_eeprom.c **** void AT24C256_ReadBytes(uint16_t address, uint8_t *data, uint16_t length)
+  75:src/ram_eeprom.c **** {
+ 325              		.loc 1 75 1
+ 326              		.cfi_startproc
+ 327              		@ args = 0, pretend = 0, frame = 16
+ 328              		@ frame_needed = 1, uses_anonymous_args = 0
+ 329              		@ link register save eliminated.
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 8
+
+
+ 330 0000 80B4     		push	{r7}
+ 331              	.LCFI20:
+ 332              		.cfi_def_cfa_offset 4
+ 333              		.cfi_offset 7, -4
+ 334 0002 85B0     		sub	sp, sp, #20
+ 335              	.LCFI21:
+ 336              		.cfi_def_cfa_offset 24
+ 337 0004 00AF     		add	r7, sp, #0
+ 338              	.LCFI22:
+ 339              		.cfi_def_cfa_register 7
+ 340 0006 0346     		mov	r3, r0
+ 341 0008 3960     		str	r1, [r7]
+ 342 000a FB80     		strh	r3, [r7, #6]	@ movhi
+ 343 000c 1346     		mov	r3, r2	@ movhi
+ 344 000e BB80     		strh	r3, [r7, #4]	@ movhi
+ 345              	.LBB5:
+  76:src/ram_eeprom.c ****     for(uint16_t i = 0; i < length; i++) {
+ 346              		.loc 1 76 18
+ 347 0010 0023     		movs	r3, #0
+ 348 0012 FB81     		strh	r3, [r7, #14]	@ movhi
+ 349              		.loc 1 76 5
+ 350 0014 17E0     		b	.L25
+ 351              	.L28:
+  77:src/ram_eeprom.c ****         if((address + i) < sizeof(ram_storage)) {
+ 352              		.loc 1 77 21
+ 353 0016 FA88     		ldrh	r2, [r7, #6]
+ 354 0018 FB89     		ldrh	r3, [r7, #14]
+ 355 001a 1344     		add	r3, r3, r2
+ 356              		.loc 1 77 11
+ 357 001c B3F5004F 		cmp	r3, #32768
+ 358 0020 09D2     		bcs	.L26
+  78:src/ram_eeprom.c ****             data[i] = ram_storage[address + i];
+ 359              		.loc 1 78 43
+ 360 0022 FA88     		ldrh	r2, [r7, #6]
+ 361 0024 FB89     		ldrh	r3, [r7, #14]
+ 362 0026 1A44     		add	r2, r2, r3
+ 363              		.loc 1 78 17
+ 364 0028 FB89     		ldrh	r3, [r7, #14]
+ 365 002a 3968     		ldr	r1, [r7]
+ 366 002c 0B44     		add	r3, r3, r1
+ 367              		.loc 1 78 34
+ 368 002e 0B49     		ldr	r1, .L29
+ 369 0030 8A5C     		ldrb	r2, [r1, r2]	@ zero_extendqisi2
+ 370              		.loc 1 78 21
+ 371 0032 1A70     		strb	r2, [r3]
+ 372 0034 04E0     		b	.L27
+ 373              	.L26:
+  79:src/ram_eeprom.c ****         } else {
+  80:src/ram_eeprom.c ****             data[i] = 0xFF;  // Default value if out of bounds
+ 374              		.loc 1 80 17
+ 375 0036 FB89     		ldrh	r3, [r7, #14]
+ 376 0038 3A68     		ldr	r2, [r7]
+ 377 003a 1344     		add	r3, r3, r2
+ 378              		.loc 1 80 21
+ 379 003c FF22     		movs	r2, #255
+ 380 003e 1A70     		strb	r2, [r3]
+ 381              	.L27:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 9
+
+
+  76:src/ram_eeprom.c ****         if((address + i) < sizeof(ram_storage)) {
+ 382              		.loc 1 76 38 discriminator 2
+ 383 0040 FB89     		ldrh	r3, [r7, #14]
+ 384 0042 0133     		adds	r3, r3, #1
+ 385 0044 FB81     		strh	r3, [r7, #14]	@ movhi
+ 386              	.L25:
+  76:src/ram_eeprom.c ****         if((address + i) < sizeof(ram_storage)) {
+ 387              		.loc 1 76 27 discriminator 1
+ 388 0046 FA89     		ldrh	r2, [r7, #14]
+ 389 0048 BB88     		ldrh	r3, [r7, #4]
+ 390 004a 9A42     		cmp	r2, r3
+ 391 004c E3D3     		bcc	.L28
+ 392              	.LBE5:
+  81:src/ram_eeprom.c ****         }
+  82:src/ram_eeprom.c ****     }
+  83:src/ram_eeprom.c **** }
+ 393              		.loc 1 83 1
+ 394 004e 00BF     		nop
+ 395 0050 00BF     		nop
+ 396 0052 1437     		adds	r7, r7, #20
+ 397              	.LCFI23:
+ 398              		.cfi_def_cfa_offset 4
+ 399 0054 BD46     		mov	sp, r7
+ 400              	.LCFI24:
+ 401              		.cfi_def_cfa_register 13
+ 402              		@ sp needed
+ 403 0056 5DF8047B 		ldr	r7, [sp], #4
+ 404              	.LCFI25:
+ 405              		.cfi_restore 7
+ 406              		.cfi_def_cfa_offset 0
+ 407 005a 7047     		bx	lr
+ 408              	.L30:
+ 409              		.align	2
+ 410              	.L29:
+ 411 005c 00000000 		.word	ram_storage
+ 412              		.cfi_endproc
+ 413              	.LFE4:
+ 415              		.section	.text.AT24C256_WaitForWriteComplete,"ax",%progbits
+ 416              		.align	1
+ 417              		.global	AT24C256_WaitForWriteComplete
+ 418              		.syntax unified
+ 419              		.thumb
+ 420              		.thumb_func
+ 422              	AT24C256_WaitForWriteComplete:
+ 423              	.LFB5:
+  84:src/ram_eeprom.c **** 
+  85:src/ram_eeprom.c **** /* Wait for write complete
+  86:src/ram_eeprom.c ****  * No-op for RAM version (writes are immediate)
+  87:src/ram_eeprom.c ****  */
+  88:src/ram_eeprom.c **** void AT24C256_WaitForWriteComplete(void)
+  89:src/ram_eeprom.c **** {
+ 424              		.loc 1 89 1
+ 425              		.cfi_startproc
+ 426              		@ args = 0, pretend = 0, frame = 0
+ 427              		@ frame_needed = 1, uses_anonymous_args = 0
+ 428              		@ link register save eliminated.
+ 429 0000 80B4     		push	{r7}
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 10
+
+
+ 430              	.LCFI26:
+ 431              		.cfi_def_cfa_offset 4
+ 432              		.cfi_offset 7, -4
+ 433 0002 00AF     		add	r7, sp, #0
+ 434              	.LCFI27:
+ 435              		.cfi_def_cfa_register 7
+  90:src/ram_eeprom.c ****     // Nothing to do - RAM writes are instant
+  91:src/ram_eeprom.c ****     // Delay already handled in Write functions
+  92:src/ram_eeprom.c **** }...
+ 436              		.loc 1 92 1
+ 437 0004 00BF     		nop
+ 438 0006 BD46     		mov	sp, r7
+ 439              	.LCFI28:
+ 440              		.cfi_def_cfa_register 13
+ 441              		@ sp needed
+ 442 0008 5DF8047B 		ldr	r7, [sp], #4
+ 443              	.LCFI29:
+ 444              		.cfi_restore 7
+ 445              		.cfi_def_cfa_offset 0
+ 446 000c 7047     		bx	lr
+ 447              		.cfi_endproc
+ 448              	.LFE5:
+ 450              		.text
+ 451              	.Letext0:
+ 452              		.file 2 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 453              		.file 3 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 454              		.file 4 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 455              		.file 5 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s 			page 11
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ram_eeprom.c
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:21     .bss.ram_storage:00000000 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:24     .bss.ram_storage:00000000 ram_storage
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:27     .text.AT24C256_Init:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:33     .text.AT24C256_Init:00000000 AT24C256_Init
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:60     .text.AT24C256_Init:00000018 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:65     .text.AT24C256_WriteByte:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:71     .text.AT24C256_WriteByte:00000000 AT24C256_WriteByte
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:141    .text.AT24C256_WriteByte:00000044 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:147    .text.AT24C256_ReadByte:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:153    .text.AT24C256_ReadByte:00000000 AT24C256_ReadByte
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:203    .text.AT24C256_ReadByte:00000028 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:208    .text.AT24C256_WritePage:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:214    .text.AT24C256_WritePage:00000000 AT24C256_WritePage
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:311    .text.AT24C256_WritePage:00000064 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:317    .text.AT24C256_ReadBytes:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:323    .text.AT24C256_ReadBytes:00000000 AT24C256_ReadBytes
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:411    .text.AT24C256_ReadBytes:0000005c $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:416    .text.AT24C256_WaitForWriteComplete:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccrRiPQo.s:422    .text.AT24C256_WaitForWriteComplete:00000000 AT24C256_WaitForWriteComplete
+                           .group:00000000 wm4.0.dbc8e8b953f8f2152041155eeedd4623
+                           .group:00000000 wm4._newlib_version.h.4.411db44ea2338a62eca2f0777f81481b
+                           .group:00000000 wm4.features.h.33.e0c9f337c65cb9f22ed5f23d082bc78b
+                           .group:00000000 wm4._default_types.h.15.247e5cd201eca3442cbf5404108c4935
+                           .group:00000000 wm4._intsup.h.10.48bafbb683905c4daa4565a85aeeb264
+                           .group:00000000 wm4._stdint.h.10.c24fa3af3bc1706662bb5593a907e841
+                           .group:00000000 wm4.stdint.h.23.d53047a68f4a85177f80b422d52785ed
+                           .group:00000000 wm4.at24c256.h.39.ddf01a364ade29acfdc8b336102fc8db
+                           .group:00000000 wm4.newlib.h.7.d92c3fcef74a31e0d5308877d46e9786
+                           .group:00000000 wm4.ieeefp.h.77.5ad60f72ea25fc152400b550ac118212
+                           .group:00000000 wm4.config.h.224.88344135d9de3e7ea139102cd6493448
+                           .group:00000000 wm4._ansi.h.31.de524f58584151836e90d8620a16f8e8
+                           .group:00000000 wm4.stddef.h.39.0dc9006b34572d4d9cae4c8b422c4971
+                           .group:00000000 wm4.cdefs.h.49.70fc7af612f78ddcace70fdd90b5623b
+                           .group:00000000 wm4._types.h.20.dd0d04dca3800a0d2a6129b87f3adbb2
+                           .group:00000000 wm4.stddef.h.158.6f8e08a347b1cff664332fa350bfceb3
+                           .group:00000000 wm4._types.h.127.3bdfe3ff8ea2d0985b03d9cbe93480e3
+                           .group:00000000 wm4.reent.h.18.25503cdc8b7e55dd0d6ea7b3e5af7a03
+                           .group:00000000 wm4.lock.h.2.1461d1fff82dffe8bfddc23307f6484f
+                           .group:00000000 wm4.reent.h.78.390de510207922ae4defb78c0f450fc3
+                           .group:00000000 wm4.assert.h.11.db24e541f16414db224bf986d21017e2
+                           .group:00000000 wm4.reent.h.463.ea06f504d21c8c4258c6fe87e50d6d65
+                           .group:00000000 wm4.string.h.15.dab3980bf35408a4c507182805e2de3a
+                           .group:00000000 wm4.stddef.h.158.eec8bf00b5213f43d095cb984c5f22e3
+                           .group:00000000 wm4.string.h.177.59a005921fa78485abc80a0267de5752
+
+UNDEFINED SYMBOLS
+memset

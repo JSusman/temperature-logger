@@ -1,0 +1,13 @@
+src/data_logger.c:22:9:Logger_Init	264	static
+src/data_logger.c:50:9:Logger_IsInitialized	16	static
+src/data_logger.c:72:6:Logger_AddRecord	288	static
+src/data_logger.c:127:9:Logger_GetRecord	288	static
+src/data_logger.c:164:9:Logger_GetOldestRecord	16	static
+src/data_logger.c:170:9:Logger_GetNewestRecord	272	static
+src/data_logger.c:183:6:Logger_GetStats	288	static
+src/data_logger.c:213:6:Logger_Clear	264	static
+src/data_logger.c:229:6:Logger_SetSampleInterval	272	static
+src/data_logger.c:239:10:Logger_GetSampleInterval	264	static
+src/data_logger.c:256:10:Logger_GetCapacity	4	static
+src/data_logger.c:262:13:write_metadata	16	static
+src/data_logger.c:268:13:read_metadata	16	static

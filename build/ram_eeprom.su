@@ -1,0 +1,6 @@
+src/ram_eeprom.c:22:9:AT24C256_Init	8	static
+src/ram_eeprom.c:32:6:AT24C256_WriteByte	24	static
+src/ram_eeprom.c:46:9:AT24C256_ReadByte	16	static
+src/ram_eeprom.c:58:6:AT24C256_WritePage	24	static
+src/ram_eeprom.c:74:6:AT24C256_ReadBytes	24	static
+src/ram_eeprom.c:88:6:AT24C256_WaitForWriteComplete	4	static

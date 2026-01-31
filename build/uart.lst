@@ -1,0 +1,478 @@
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 6
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"uart.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "src/uart.c"
+  20              		.section	.text.UART2_Init,"ax",%progbits
+  21              		.align	1
+  22              		.global	UART2_Init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	UART2_Init:
+  28              	.LFB134:
+   1:src/uart.c    **** /* uart.c - UART2 driver implementation */
+   2:src/uart.c    **** 
+   3:src/uart.c    **** #include "stm32f411xe.h"
+   4:src/uart.c    **** #include "uart.h"
+   5:src/uart.c    **** 
+   6:src/uart.c    **** void UART2_Init(uint32_t baud_rate)
+   7:src/uart.c    **** {
+  29              		.loc 1 7 1
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 16
+  32              		@ frame_needed = 1, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34 0000 80B4     		push	{r7}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 4
+  37              		.cfi_offset 7, -4
+  38 0002 85B0     		sub	sp, sp, #20
+  39              	.LCFI1:
+  40              		.cfi_def_cfa_offset 24
+  41 0004 00AF     		add	r7, sp, #0
+  42              	.LCFI2:
+  43              		.cfi_def_cfa_register 7
+  44 0006 7860     		str	r0, [r7, #4]
+   8:src/uart.c    ****     /* Enable clocks */
+   9:src/uart.c    ****     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+  45              		.loc 1 9 8
+  46 0008 424B     		ldr	r3, .L5
+  47 000a 1B6B     		ldr	r3, [r3, #48]
+  48 000c 414A     		ldr	r2, .L5
+  49              		.loc 1 9 18
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 2
+
+
+  50 000e 43F00103 		orr	r3, r3, #1
+  51 0012 1363     		str	r3, [r2, #48]
+  10:src/uart.c    ****     RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+  52              		.loc 1 10 8
+  53 0014 3F4B     		ldr	r3, .L5
+  54 0016 1B6C     		ldr	r3, [r3, #64]
+  55 0018 3E4A     		ldr	r2, .L5
+  56              		.loc 1 10 18
+  57 001a 43F40033 		orr	r3, r3, #131072
+  58 001e 1364     		str	r3, [r2, #64]
+  11:src/uart.c    ****     
+  12:src/uart.c    ****     /* Configure PA2 (TX) and PA3 (RX) */
+  13:src/uart.c    ****     // PA2 - TX
+  14:src/uart.c    ****     GPIOA->MODER &= ~(0x3 << (2 * 2));
+  59              		.loc 1 14 10
+  60 0020 3D4B     		ldr	r3, .L5+4
+  61 0022 1B68     		ldr	r3, [r3]
+  62 0024 3C4A     		ldr	r2, .L5+4
+  63              		.loc 1 14 18
+  64 0026 23F03003 		bic	r3, r3, #48
+  65 002a 1360     		str	r3, [r2]
+  15:src/uart.c    ****     GPIOA->MODER |= (0x2 << (2 * 2));       // Alternate function
+  66              		.loc 1 15 10
+  67 002c 3A4B     		ldr	r3, .L5+4
+  68 002e 1B68     		ldr	r3, [r3]
+  69 0030 394A     		ldr	r2, .L5+4
+  70              		.loc 1 15 18
+  71 0032 43F02003 		orr	r3, r3, #32
+  72 0036 1360     		str	r3, [r2]
+  16:src/uart.c    ****     GPIOA->AFR[0] &= ~(0xF << (2 * 4));
+  73              		.loc 1 16 10
+  74 0038 374B     		ldr	r3, .L5+4
+  75              		.loc 1 16 15
+  76 003a 1B6A     		ldr	r3, [r3, #32]
+  77              		.loc 1 16 10
+  78 003c 364A     		ldr	r2, .L5+4
+  79              		.loc 1 16 19
+  80 003e 23F47063 		bic	r3, r3, #3840
+  81 0042 1362     		str	r3, [r2, #32]
+  17:src/uart.c    ****     GPIOA->AFR[0] |= (7 << (2 * 4));        // AF7 = USART2
+  82              		.loc 1 17 10
+  83 0044 344B     		ldr	r3, .L5+4
+  84              		.loc 1 17 15
+  85 0046 1B6A     		ldr	r3, [r3, #32]
+  86              		.loc 1 17 10
+  87 0048 334A     		ldr	r2, .L5+4
+  88              		.loc 1 17 19
+  89 004a 43F4E063 		orr	r3, r3, #1792
+  90 004e 1362     		str	r3, [r2, #32]
+  18:src/uart.c    ****     GPIOA->OSPEEDR |= (0x3 << (2 * 2));     // High speed
+  91              		.loc 1 18 10
+  92 0050 314B     		ldr	r3, .L5+4
+  93 0052 9B68     		ldr	r3, [r3, #8]
+  94 0054 304A     		ldr	r2, .L5+4
+  95              		.loc 1 18 20
+  96 0056 43F03003 		orr	r3, r3, #48
+  97 005a 9360     		str	r3, [r2, #8]
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 3
+
+
+  19:src/uart.c    ****     
+  20:src/uart.c    ****     // PA3 - RX
+  21:src/uart.c    ****     GPIOA->MODER &= ~(0x3 << (3 * 2));
+  98              		.loc 1 21 10
+  99 005c 2E4B     		ldr	r3, .L5+4
+ 100 005e 1B68     		ldr	r3, [r3]
+ 101 0060 2D4A     		ldr	r2, .L5+4
+ 102              		.loc 1 21 18
+ 103 0062 23F0C003 		bic	r3, r3, #192
+ 104 0066 1360     		str	r3, [r2]
+  22:src/uart.c    ****     GPIOA->MODER |= (0x2 << (3 * 2));       // Alternate function
+ 105              		.loc 1 22 10
+ 106 0068 2B4B     		ldr	r3, .L5+4
+ 107 006a 1B68     		ldr	r3, [r3]
+ 108 006c 2A4A     		ldr	r2, .L5+4
+ 109              		.loc 1 22 18
+ 110 006e 43F08003 		orr	r3, r3, #128
+ 111 0072 1360     		str	r3, [r2]
+  23:src/uart.c    ****     GPIOA->AFR[0] &= ~(0xF << (3 * 4));
+ 112              		.loc 1 23 10
+ 113 0074 284B     		ldr	r3, .L5+4
+ 114              		.loc 1 23 15
+ 115 0076 1B6A     		ldr	r3, [r3, #32]
+ 116              		.loc 1 23 10
+ 117 0078 274A     		ldr	r2, .L5+4
+ 118              		.loc 1 23 19
+ 119 007a 23F47043 		bic	r3, r3, #61440
+ 120 007e 1362     		str	r3, [r2, #32]
+  24:src/uart.c    ****     GPIOA->AFR[0] |= (7 << (3 * 4));        // AF7 = USART2
+ 121              		.loc 1 24 10
+ 122 0080 254B     		ldr	r3, .L5+4
+ 123              		.loc 1 24 15
+ 124 0082 1B6A     		ldr	r3, [r3, #32]
+ 125              		.loc 1 24 10
+ 126 0084 244A     		ldr	r2, .L5+4
+ 127              		.loc 1 24 19
+ 128 0086 43F4E043 		orr	r3, r3, #28672
+ 129 008a 1362     		str	r3, [r2, #32]
+  25:src/uart.c    ****     GPIOA->OSPEEDR |= (0x3 << (3 * 2));     // High speed
+ 130              		.loc 1 25 10
+ 131 008c 224B     		ldr	r3, .L5+4
+ 132 008e 9B68     		ldr	r3, [r3, #8]
+ 133 0090 214A     		ldr	r2, .L5+4
+ 134              		.loc 1 25 20
+ 135 0092 43F0C003 		orr	r3, r3, #192
+ 136 0096 9360     		str	r3, [r2, #8]
+  26:src/uart.c    ****     
+  27:src/uart.c    ****     /* Configure UART */
+  28:src/uart.c    ****     USART2->CR1 = 0;  // Disable UART first
+ 137              		.loc 1 28 11
+ 138 0098 204B     		ldr	r3, .L5+8
+ 139              		.loc 1 28 17
+ 140 009a 0022     		movs	r2, #0
+ 141 009c DA60     		str	r2, [r3, #12]
+  29:src/uart.c    ****     USART2->CR2 = 0;
+ 142              		.loc 1 29 11
+ 143 009e 1F4B     		ldr	r3, .L5+8
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 4
+
+
+ 144              		.loc 1 29 17
+ 145 00a0 0022     		movs	r2, #0
+ 146 00a2 1A61     		str	r2, [r3, #16]
+  30:src/uart.c    ****     USART2->CR3 = 0;
+ 147              		.loc 1 30 11
+ 148 00a4 1D4B     		ldr	r3, .L5+8
+ 149              		.loc 1 30 17
+ 150 00a6 0022     		movs	r2, #0
+ 151 00a8 5A61     		str	r2, [r3, #20]
+  31:src/uart.c    ****     
+  32:src/uart.c    ****     /* Set baud rate - Direct calculation for 115200 @ APB1=50MHz */
+  33:src/uart.c    ****     if(baud_rate == 115200) {
+ 152              		.loc 1 33 7
+ 153 00aa 7B68     		ldr	r3, [r7, #4]
+ 154 00ac B3F5E13F 		cmp	r3, #115200
+ 155 00b0 04D1     		bne	.L2
+  34:src/uart.c    ****         // For 115200 @ 50MHz APB1: BRR = 434 (0x1B2)
+  35:src/uart.c    ****         // Calculation: 50000000 / (16 * 115200) = 27.126
+  36:src/uart.c    ****         // Mantissa = 27, Fraction = 2
+  37:src/uart.c    ****         // BRR = (27 << 4) | 2 = 0x1B2
+  38:src/uart.c    ****         USART2->BRR = 0x1B2;
+ 156              		.loc 1 38 15
+ 157 00b2 1A4B     		ldr	r3, .L5+8
+ 158              		.loc 1 38 21
+ 159 00b4 4FF4D972 		mov	r2, #434
+ 160 00b8 9A60     		str	r2, [r3, #8]
+ 161 00ba 13E0     		b	.L3
+ 162              	.L2:
+  39:src/uart.c    ****     } else if(baud_rate == 9600) {
+ 163              		.loc 1 39 14
+ 164 00bc 7B68     		ldr	r3, [r7, #4]
+ 165 00be B3F5165F 		cmp	r3, #9600
+ 166 00c2 04D1     		bne	.L4
+  40:src/uart.c    ****         // For 9600 @ 50MHz APB1: BRR = 5208 (0x1458)
+  41:src/uart.c    ****         USART2->BRR = 0x1458;
+ 167              		.loc 1 41 15
+ 168 00c4 154B     		ldr	r3, .L5+8
+ 169              		.loc 1 41 21
+ 170 00c6 41F25842 		movw	r2, #5208
+ 171 00ca 9A60     		str	r2, [r3, #8]
+ 172 00cc 0AE0     		b	.L3
+ 173              	.L4:
+ 174              	.LBB2:
+  42:src/uart.c    ****     } else {
+  43:src/uart.c    ****         // Generic calculation
+  44:src/uart.c    ****         uint32_t usartdiv = (50000000 + (baud_rate / 2)) / baud_rate;
+ 175              		.loc 1 44 52
+ 176 00ce 7B68     		ldr	r3, [r7, #4]
+ 177 00d0 5A08     		lsrs	r2, r3, #1
+ 178              		.loc 1 44 39
+ 179 00d2 134B     		ldr	r3, .L5+12
+ 180 00d4 1344     		add	r3, r3, r2
+ 181              		.loc 1 44 18
+ 182 00d6 7A68     		ldr	r2, [r7, #4]
+ 183 00d8 B3FBF2F3 		udiv	r3, r3, r2
+ 184 00dc FB60     		str	r3, [r7, #12]
+  45:src/uart.c    ****         USART2->BRR = usartdiv;
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 5
+
+
+ 185              		.loc 1 45 15
+ 186 00de 0F4A     		ldr	r2, .L5+8
+ 187              		.loc 1 45 21
+ 188 00e0 FB68     		ldr	r3, [r7, #12]
+ 189 00e2 9360     		str	r3, [r2, #8]
+ 190              	.L3:
+ 191              	.LBE2:
+  46:src/uart.c    ****     }
+  47:src/uart.c    ****     
+  48:src/uart.c    ****     /* Enable UART, TX, RX */
+  49:src/uart.c    ****     USART2->CR1 |= USART_CR1_UE;   // Enable USART
+ 192              		.loc 1 49 11
+ 193 00e4 0D4B     		ldr	r3, .L5+8
+ 194 00e6 DB68     		ldr	r3, [r3, #12]
+ 195 00e8 0C4A     		ldr	r2, .L5+8
+ 196              		.loc 1 49 17
+ 197 00ea 43F40053 		orr	r3, r3, #8192
+ 198 00ee D360     		str	r3, [r2, #12]
+  50:src/uart.c    ****     USART2->CR1 |= USART_CR1_TE;   // Enable transmitter
+ 199              		.loc 1 50 11
+ 200 00f0 0A4B     		ldr	r3, .L5+8
+ 201 00f2 DB68     		ldr	r3, [r3, #12]
+ 202 00f4 094A     		ldr	r2, .L5+8
+ 203              		.loc 1 50 17
+ 204 00f6 43F00803 		orr	r3, r3, #8
+ 205 00fa D360     		str	r3, [r2, #12]
+  51:src/uart.c    ****     USART2->CR1 |= USART_CR1_RE;   // Enable receiver
+ 206              		.loc 1 51 11
+ 207 00fc 074B     		ldr	r3, .L5+8
+ 208 00fe DB68     		ldr	r3, [r3, #12]
+ 209 0100 064A     		ldr	r2, .L5+8
+ 210              		.loc 1 51 17
+ 211 0102 43F00403 		orr	r3, r3, #4
+ 212 0106 D360     		str	r3, [r2, #12]
+  52:src/uart.c    **** }
+ 213              		.loc 1 52 1
+ 214 0108 00BF     		nop
+ 215 010a 1437     		adds	r7, r7, #20
+ 216              	.LCFI3:
+ 217              		.cfi_def_cfa_offset 4
+ 218 010c BD46     		mov	sp, r7
+ 219              	.LCFI4:
+ 220              		.cfi_def_cfa_register 13
+ 221              		@ sp needed
+ 222 010e 5DF8047B 		ldr	r7, [sp], #4
+ 223              	.LCFI5:
+ 224              		.cfi_restore 7
+ 225              		.cfi_def_cfa_offset 0
+ 226 0112 7047     		bx	lr
+ 227              	.L6:
+ 228              		.align	2
+ 229              	.L5:
+ 230 0114 00380240 		.word	1073887232
+ 231 0118 00000240 		.word	1073872896
+ 232 011c 00440040 		.word	1073759232
+ 233 0120 80F0FA02 		.word	50000000
+ 234              		.cfi_endproc
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 6
+
+
+ 235              	.LFE134:
+ 237              		.section	.text.UART2_WriteChar,"ax",%progbits
+ 238              		.align	1
+ 239              		.global	UART2_WriteChar
+ 240              		.syntax unified
+ 241              		.thumb
+ 242              		.thumb_func
+ 244              	UART2_WriteChar:
+ 245              	.LFB135:
+  53:src/uart.c    **** 
+  54:src/uart.c    **** void UART2_WriteChar(char ch)
+  55:src/uart.c    **** {
+ 246              		.loc 1 55 1
+ 247              		.cfi_startproc
+ 248              		@ args = 0, pretend = 0, frame = 8
+ 249              		@ frame_needed = 1, uses_anonymous_args = 0
+ 250              		@ link register save eliminated.
+ 251 0000 80B4     		push	{r7}
+ 252              	.LCFI6:
+ 253              		.cfi_def_cfa_offset 4
+ 254              		.cfi_offset 7, -4
+ 255 0002 83B0     		sub	sp, sp, #12
+ 256              	.LCFI7:
+ 257              		.cfi_def_cfa_offset 16
+ 258 0004 00AF     		add	r7, sp, #0
+ 259              	.LCFI8:
+ 260              		.cfi_def_cfa_register 7
+ 261 0006 0346     		mov	r3, r0
+ 262 0008 FB71     		strb	r3, [r7, #7]
+  56:src/uart.c    ****     /* Wait for TXE (Transmit Data Register Empty) */
+  57:src/uart.c    ****     while(!(USART2->SR & USART_SR_TXE));
+ 263              		.loc 1 57 10
+ 264 000a 00BF     		nop
+ 265              	.L8:
+ 266              		.loc 1 57 19 discriminator 1
+ 267 000c 074B     		ldr	r3, .L9
+ 268 000e 1B68     		ldr	r3, [r3]
+ 269              		.loc 1 57 24 discriminator 1
+ 270 0010 03F08003 		and	r3, r3, #128
+ 271              		.loc 1 57 11 discriminator 1
+ 272 0014 002B     		cmp	r3, #0
+ 273 0016 F9D0     		beq	.L8
+  58:src/uart.c    ****     
+  59:src/uart.c    ****     /* Write character to data register */
+  60:src/uart.c    ****     USART2->DR = ch;
+ 274              		.loc 1 60 11
+ 275 0018 044A     		ldr	r2, .L9
+ 276              		.loc 1 60 16
+ 277 001a FB79     		ldrb	r3, [r7, #7]	@ zero_extendqisi2
+ 278 001c 5360     		str	r3, [r2, #4]
+  61:src/uart.c    **** }
+ 279              		.loc 1 61 1
+ 280 001e 00BF     		nop
+ 281 0020 0C37     		adds	r7, r7, #12
+ 282              	.LCFI9:
+ 283              		.cfi_def_cfa_offset 4
+ 284 0022 BD46     		mov	sp, r7
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 7
+
+
+ 285              	.LCFI10:
+ 286              		.cfi_def_cfa_register 13
+ 287              		@ sp needed
+ 288 0024 5DF8047B 		ldr	r7, [sp], #4
+ 289              	.LCFI11:
+ 290              		.cfi_restore 7
+ 291              		.cfi_def_cfa_offset 0
+ 292 0028 7047     		bx	lr
+ 293              	.L10:
+ 294 002a 00BF     		.align	2
+ 295              	.L9:
+ 296 002c 00440040 		.word	1073759232
+ 297              		.cfi_endproc
+ 298              	.LFE135:
+ 300              		.section	.text.UART2_Write,"ax",%progbits
+ 301              		.align	1
+ 302              		.global	UART2_Write
+ 303              		.syntax unified
+ 304              		.thumb
+ 305              		.thumb_func
+ 307              	UART2_Write:
+ 308              	.LFB136:
+  62:src/uart.c    **** 
+  63:src/uart.c    **** void UART2_Write(char *str)
+  64:src/uart.c    **** {
+ 309              		.loc 1 64 1
+ 310              		.cfi_startproc
+ 311              		@ args = 0, pretend = 0, frame = 8
+ 312              		@ frame_needed = 1, uses_anonymous_args = 0
+ 313 0000 80B5     		push	{r7, lr}
+ 314              	.LCFI12:
+ 315              		.cfi_def_cfa_offset 8
+ 316              		.cfi_offset 7, -8
+ 317              		.cfi_offset 14, -4
+ 318 0002 82B0     		sub	sp, sp, #8
+ 319              	.LCFI13:
+ 320              		.cfi_def_cfa_offset 16
+ 321 0004 00AF     		add	r7, sp, #0
+ 322              	.LCFI14:
+ 323              		.cfi_def_cfa_register 7
+ 324 0006 7860     		str	r0, [r7, #4]
+  65:src/uart.c    ****     while(*str)
+ 325              		.loc 1 65 10
+ 326 0008 06E0     		b	.L12
+ 327              	.L13:
+  66:src/uart.c    ****     {
+  67:src/uart.c    ****         UART2_WriteChar(*str++);
+ 328              		.loc 1 67 29
+ 329 000a 7B68     		ldr	r3, [r7, #4]
+ 330 000c 5A1C     		adds	r2, r3, #1
+ 331 000e 7A60     		str	r2, [r7, #4]
+ 332              		.loc 1 67 9
+ 333 0010 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 334 0012 1846     		mov	r0, r3
+ 335 0014 FFF7FEFF 		bl	UART2_WriteChar
+ 336              	.L12:
+  65:src/uart.c    ****     while(*str)
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 8
+
+
+ 337              		.loc 1 65 11
+ 338 0018 7B68     		ldr	r3, [r7, #4]
+ 339 001a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 340 001c 002B     		cmp	r3, #0
+ 341 001e F4D1     		bne	.L13
+  68:src/uart.c    ****     }
+  69:src/uart.c    **** }...
+ 342              		.loc 1 69 1
+ 343 0020 00BF     		nop
+ 344 0022 00BF     		nop
+ 345 0024 0837     		adds	r7, r7, #8
+ 346              	.LCFI15:
+ 347              		.cfi_def_cfa_offset 8
+ 348 0026 BD46     		mov	sp, r7
+ 349              	.LCFI16:
+ 350              		.cfi_def_cfa_register 13
+ 351              		@ sp needed
+ 352 0028 80BD     		pop	{r7, pc}
+ 353              		.cfi_endproc
+ 354              	.LFE136:
+ 356              		.text
+ 357              	.Letext0:
+ 358              		.file 2 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 359              		.file 3 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 360              		.file 4 "CMSIS/Include/stm32f411xe.h"
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 uart.c
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:21     .text.UART2_Init:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:27     .text.UART2_Init:00000000 UART2_Init
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:230    .text.UART2_Init:00000114 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:238    .text.UART2_WriteChar:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:244    .text.UART2_WriteChar:00000000 UART2_WriteChar
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:296    .text.UART2_WriteChar:0000002c $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:301    .text.UART2_Write:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccYUSSYF.s:307    .text.UART2_Write:00000000 UART2_Write
+                           .group:00000000 wm4.0.dbc8e8b953f8f2152041155eeedd4623
+                           .group:00000000 wm4.stm32f411xe.h.34.f2908321cbbda12187706c23063bbc28
+                           .group:00000000 wm4._newlib_version.h.4.411db44ea2338a62eca2f0777f81481b
+                           .group:00000000 wm4.features.h.33.e0c9f337c65cb9f22ed5f23d082bc78b
+                           .group:00000000 wm4._default_types.h.15.247e5cd201eca3442cbf5404108c4935
+                           .group:00000000 wm4._intsup.h.10.48bafbb683905c4daa4565a85aeeb264
+                           .group:00000000 wm4._stdint.h.10.c24fa3af3bc1706662bb5593a907e841
+                           .group:00000000 wm4.stdint.h.23.d53047a68f4a85177f80b422d52785ed
+                           .group:00000000 wm4.cmsis_version.h.32.0ac195c83bb4537824e6ad1c47474b79
+                           .group:00000000 wm4.core_cm4.h.66.d954c01095d518cd043caf62225efced
+                           .group:00000000 wm4.cmsis_gcc.h.26.ec732d7dec3e44b4b15b499f7fbfba3f
+                           .group:00000000 wm4.core_cm4.h.186.369ba2229bf6f92b71e2ad1ae8388018
+                           .group:00000000 wm4.mpu_armv7.h.32.83326921a797fa9d6f70449916b4b839
+                           .group:00000000 wm4.stm32f411xe.h.636.37cf950cfbbaac9e193dbe2b79c3e749
+                           .group:00000000 wm4.uart.h.11.8e962469a4ec6f73f78f9aa47d4bdc62
+
+NO UNDEFINED SYMBOLS

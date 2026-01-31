@@ -1,0 +1,1407 @@
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 6
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"i2c.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "src/i2c.c"
+  20              		.section	.text.I2C1_Init,"ax",%progbits
+  21              		.align	1
+  22              		.global	I2C1_Init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	I2C1_Init:
+  28              	.LFB134:
+   1:src/i2c.c     **** // /* i2c.c - I2C1 driver implementation
+   2:src/i2c.c     **** //  * 
+   3:src/i2c.c     **** //  * Learning concepts:
+   4:src/i2c.c     **** //  * - GPIO alternate functions for I2C
+   5:src/i2c.c     **** //  * - I2C state machine and flags
+   6:src/i2c.c     **** //  * - Open-drain configuration
+   7:src/i2c.c     **** //  * - Clock stretching
+   8:src/i2c.c     **** //  * - ACK/NACK generation
+   9:src/i2c.c     **** //  */
+  10:src/i2c.c     **** 
+  11:src/i2c.c     **** // #include "stm32f411xe.h"
+  12:src/i2c.c     **** // #include "i2c.h"
+  13:src/i2c.c     **** 
+  14:src/i2c.c     **** // /* I2C1_Init()
+  15:src/i2c.c     **** //  * 
+  16:src/i2c.c     **** //  * Configures I2C1 peripheral for Standard Mode (100 kHz)
+  17:src/i2c.c     **** //  * 
+  18:src/i2c.c     **** //  * Steps:
+  19:src/i2c.c     **** //  * 1. Enable clocks for GPIOB and I2C1
+  20:src/i2c.c     **** //  * 2. Configure PB8/PB9 as I2C alternate function
+  21:src/i2c.c     **** //  * 3. Configure I2C timing parameters
+  22:src/i2c.c     **** //  * 4. Enable I2C peripheral
+  23:src/i2c.c     **** //  */
+  24:src/i2c.c     **** // void I2C1_Init(uint32_t speed)
+  25:src/i2c.c     **** // {
+  26:src/i2c.c     **** //     /* Step 1: Enable peripheral clocks */
+  27:src/i2c.c     **** //     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;    // Enable GPIOB clock
+  28:src/i2c.c     **** //     RCC->APB1ENR |= RCC_APB1ENR_I2C1EN;     // Enable I2C1 clock
+  29:src/i2c.c     ****     
+  30:src/i2c.c     **** //      // CRITICAL: Reset I2C peripheral completely
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 2
+
+
+  31:src/i2c.c     **** //     // This clears any stuck states from previous attempts
+  32:src/i2c.c     **** //     RCC->APB1RSTR |= RCC_APB1RSTR_I2C1RST;  // Assert reset
+  33:src/i2c.c     **** //     for(volatile uint32_t i = 0; i < 1000; i++);  // Wait
+  34:src/i2c.c     **** //     RCC->APB1RSTR &= ~RCC_APB1RSTR_I2C1RST; // Release reset
+  35:src/i2c.c     **** //     for(volatile uint32_t i = 0; i < 1000; i++);  // Wait for reset to complete
+  36:src/i2c.c     **** 
+  37:src/i2c.c     **** //     /* Step 2: Configure GPIO pins for I2C
+  38:src/i2c.c     **** //      * 
+  39:src/i2c.c     **** //      * PB8 = I2C1_SCL, PB9 = I2C1_SDA (both AF4)
+  40:src/i2c.c     **** 
+  41:src/i2c.c     **** //      *  // Configure GPIO pins for I2C
+  42:src/i2c.c     **** //     // PB8 = I2C1_SCL, PB9 = I2C1_SDA
+  43:src/i2c.c     **** 
+  44:src/i2c.c     **** //      * I2C requires:
+  45:src/i2c.c     **** //      * - Alternate function mode
+  46:src/i2c.c     **** //      * - Open-drain output (critical for I2C!)
+  47:src/i2c.c     **** //      * - Pull-up (though external pull-ups are also needed)
+  48:src/i2c.c     **** //      * - High speed for signal integrity
+  49:src/i2c.c     **** //      */
+  50:src/i2c.c     ****     
+  51:src/i2c.c     **** //     // PB8 (SCL) configuration
+  52:src/i2c.c     **** //     GPIOB->MODER &= ~(0x3 << (8 * 2));      // Clear mode bits
+  53:src/i2c.c     **** //     GPIOB->MODER |= (0x2 << (8 * 2));       // Alternate function mode (10)
+  54:src/i2c.c     ****     
+  55:src/i2c.c     **** //     GPIOB->OTYPER |= (1 << 8);              // Open-drain output (CRITICAL!)
+  56:src/i2c.c     ****     
+  57:src/i2c.c     **** //     GPIOB->OSPEEDR |= (0x3 << (8 * 2));     // Very high speed
+  58:src/i2c.c     ****     
+  59:src/i2c.c     **** //     GPIOB->PUPDR &= ~(0x3 << (8 * 2));      // Clear pull-up/down bits
+  60:src/i2c.c     **** //     GPIOB->PUPDR |= (0x1 << (8 * 2));       // Pull-up
+  61:src/i2c.c     ****     
+  62:src/i2c.c     **** //     GPIOB->AFR[1] &= ~(0xF << (0 * 4));     // Clear AF bits (PB8 is in AFR[1])
+  63:src/i2c.c     **** //     GPIOB->AFR[1] |= (4 << (0 * 4));        // AF4 = I2C1
+  64:src/i2c.c     ****     
+  65:src/i2c.c     **** //     // PB9 (SDA) configuration
+  66:src/i2c.c     **** //     GPIOB->MODER &= ~(0x3 << (9 * 2));      // Clear mode bits
+  67:src/i2c.c     **** //     GPIOB->MODER |= (0x2 << (9 * 2));       // Alternate function mode
+  68:src/i2c.c     ****     
+  69:src/i2c.c     **** //     GPIOB->OTYPER |= (1 << 9);              // Open-drain output (CRITICAL!)
+  70:src/i2c.c     ****     
+  71:src/i2c.c     **** //     GPIOB->OSPEEDR |= (0x3 << (9 * 2));     // Very high speed
+  72:src/i2c.c     ****     
+  73:src/i2c.c     **** //     GPIOB->PUPDR &= ~(0x3 << (9 * 2));      // Clear pull-up/down bits
+  74:src/i2c.c     **** //     GPIOB->PUPDR |= (0x1 << (9 * 2));       // Pull-up
+  75:src/i2c.c     ****     
+  76:src/i2c.c     **** //     GPIOB->AFR[1] &= ~(0xF << (1 * 4));     // Clear AF bits
+  77:src/i2c.c     **** //     GPIOB->AFR[1] |= (4 << (1 * 4));        // AF4 = I2C1
+  78:src/i2c.c     ****     
+  79:src/i2c.c     ****     
+  80:src/i2c.c     **** //     /* Step 3: Reset I2C1 peripheral to known state */
+  81:src/i2c.c     **** //     RCC->APB1RSTR |= RCC_APB1RSTR_I2C1RST;  // Set reset bit
+  82:src/i2c.c     **** //     RCC->APB1RSTR &= ~RCC_APB1RSTR_I2C1RST; // Clear reset bit
+  83:src/i2c.c     ****     
+  84:src/i2c.c     ****     
+  85:src/i2c.c     **** //     /* Step 4: Configure I2C timing
+  86:src/i2c.c     **** //      * 
+  87:src/i2c.c     **** //      * I2C peripheral needs to know the APB1 frequency to generate correct timing
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 3
+
+
+  88:src/i2c.c     **** //      * APB1 = 50 MHz from our clock configuration
+  89:src/i2c.c     **** //      */
+  90:src/i2c.c     ****     
+  91:src/i2c.c     **** //     // Disable I2C before configuration
+  92:src/i2c.c     **** //     I2C1->CR1 &= ~I2C_CR1_PE;
+  93:src/i2c.c     ****     
+  94:src/i2c.c     **** //     // Set APB1 frequency in MHz (CR2 FREQ bits [5:0])
+  95:src/i2c.c     **** //     // APB1 = 50 MHz, so FREQ = 50
+  96:src/i2c.c     **** //     I2C1->CR2 &= ~I2C_CR2_FREQ;             // Clear FREQ bits
+  97:src/i2c.c     **** //     I2C1->CR2 |= 50;                        // Set FREQ = 50 MHz
+  98:src/i2c.c     ****     
+  99:src/i2c.c     ****     
+ 100:src/i2c.c     **** //     /* Step 5: Configure I2C Clock Control Register (CCR)
+ 101:src/i2c.c     **** //      * 
+ 102:src/i2c.c     **** //      * For Standard Mode (100 kHz):
+ 103:src/i2c.c     **** //      * T_high = T_low = CCR × T_PCLK1
+ 104:src/i2c.c     **** //      * T_scl = 2 × CCR × T_PCLK1
+ 105:src/i2c.c     **** //      * 
+ 106:src/i2c.c     **** //      * CCR = T_scl / (2 × T_PCLK1)
+ 107:src/i2c.c     **** //      * CCR = F_PCLK1 / (2 × F_scl)
+ 108:src/i2c.c     **** //      * CCR = 50,000,000 / (2 × 100,000) = 250
+ 109:src/i2c.c     **** //      */
+ 110:src/i2c.c     ****     
+ 111:src/i2c.c     **** //     I2C1->CCR = 0;                          // Clear CCR
+ 112:src/i2c.c     ****     
+ 113:src/i2c.c     **** //     if(speed <= 100000) {
+ 114:src/i2c.c     **** //         // Standard Mode (100 kHz)
+ 115:src/i2c.c     **** //         uint16_t ccr_value = 50000000 / (2 * speed);
+ 116:src/i2c.c     **** //         I2C1->CCR |= ccr_value;             // Set CCR value
+ 117:src/i2c.c     **** //         // F/S bit = 0 for Standard Mode (default)
+ 118:src/i2c.c     ****         
+ 119:src/i2c.c     **** //         // Rise time configuration
+ 120:src/i2c.c     **** //         // For Standard Mode: T_rise(max) = 1000 ns
+ 121:src/i2c.c     **** //         // TRISE = (T_rise / T_PCLK1) + 1
+ 122:src/i2c.c     **** //         // TRISE = (1000ns / 20ns) + 1 = 51
+ 123:src/i2c.c     **** //         I2C1->TRISE = 51;
+ 124:src/i2c.c     ****         
+ 125:src/i2c.c     **** //     } else {
+ 126:src/i2c.c     **** //         // Fast Mode (400 kHz)
+ 127:src/i2c.c     **** //         // Duty cycle = 2 (T_low/T_high = 2)
+ 128:src/i2c.c     **** //         uint16_t ccr_value = 50000000 / (3 * speed);
+ 129:src/i2c.c     **** //         I2C1->CCR |= ccr_value;
+ 130:src/i2c.c     **** //         I2C1->CCR |= I2C_CCR_FS;            // Fast mode
+ 131:src/i2c.c     **** //         I2C1->CCR |= I2C_CCR_DUTY;          // Duty = 16/9
+ 132:src/i2c.c     ****         
+ 133:src/i2c.c     **** //         // Rise time for Fast Mode: T_rise(max) = 300 ns
+ 134:src/i2c.c     **** //         // TRISE = (300ns / 20ns) + 1 = 16
+ 135:src/i2c.c     **** //         I2C1->TRISE = 16;
+ 136:src/i2c.c     **** //     }
+ 137:src/i2c.c     ****     
+ 138:src/i2c.c     ****     
+ 139:src/i2c.c     **** //     /* Step 6: Enable I2C peripheral */
+ 140:src/i2c.c     **** //     I2C1->CR1 |= I2C_CR1_PE;                // Peripheral enable
+ 141:src/i2c.c     **** // }
+ 142:src/i2c.c     **** 
+ 143:src/i2c.c     **** 
+ 144:src/i2c.c     **** // /* I2C1_Start()
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 4
+
+
+ 145:src/i2c.c     **** //  * 
+ 146:src/i2c.c     **** //  * Generates START condition on the bus
+ 147:src/i2c.c     **** //  * 
+ 148:src/i2c.c     **** //  * START condition:
+ 149:src/i2c.c     **** //  * - SDA goes LOW while SCL is HIGH
+ 150:src/i2c.c     **** //  * - Puts bus in busy state
+ 151:src/i2c.c     **** //  * - Must wait for SB (Start Bit) flag in SR1
+ 152:src/i2c.c     **** //  */
+ 153:src/i2c.c     **** // void I2C1_Start(void)
+ 154:src/i2c.c     **** // {
+ 155:src/i2c.c     **** //     /* Generate START condition
+ 156:src/i2c.c     **** //      * Setting START bit initiates:
+ 157:src/i2c.c     **** //      * 1. Wait for bus to be free
+ 158:src/i2c.c     **** //      * 2. Generate START condition (SDA falls while SCL high)
+ 159:src/i2c.c     **** //      * 3. Set SB flag when START is sent
+ 160:src/i2c.c     **** //      */
+ 161:src/i2c.c     **** //     I2C1->CR1 |= I2C_CR1_START;
+ 162:src/i2c.c     ****     
+ 163:src/i2c.c     **** //     /* Wait for SB (Start Bit) flag
+ 164:src/i2c.c     **** //      * SB=1 means START condition has been generated
+ 165:src/i2c.c     **** //      * 
+ 166:src/i2c.c     **** //      * Reading SR1 followed by writing DR clears this flag
+ 167:src/i2c.c     **** //      */
+ 168:src/i2c.c     **** //     while(!(I2C1->SR1 & I2C_SR1_SB));
+ 169:src/i2c.c     **** // }
+ 170:src/i2c.c     **** 
+ 171:src/i2c.c     **** 
+ 172:src/i2c.c     **** // /* I2C1_Stop()
+ 173:src/i2c.c     **** //  * 
+ 174:src/i2c.c     **** //  * Generates STOP condition on the bus
+ 175:src/i2c.c     **** //  * 
+ 176:src/i2c.c     **** //  * STOP condition:
+ 177:src/i2c.c     **** //  * - SDA goes HIGH while SCL is HIGH
+ 178:src/i2c.c     **** //  * - Releases bus back to idle state
+ 179:src/i2c.c     **** //  */
+ 180:src/i2c.c     **** // void I2C1_Stop(void)
+ 181:src/i2c.c     **** // {
+ 182:src/i2c.c     **** //     /* Generate STOP condition
+ 183:src/i2c.c     **** //      * Setting STOP bit initiates:
+ 184:src/i2c.c     **** //      * 1. Wait for current byte to finish
+ 185:src/i2c.c     **** //      * 2. Generate STOP condition (SDA rises while SCL high)
+ 186:src/i2c.c     **** //      * 3. Release bus
+ 187:src/i2c.c     **** //      */
+ 188:src/i2c.c     **** //     I2C1->CR1 |= I2C_CR1_STOP;
+ 189:src/i2c.c     **** // }
+ 190:src/i2c.c     **** 
+ 191:src/i2c.c     **** 
+ 192:src/i2c.c     **** // /* I2C1_WriteAddress()
+ 193:src/i2c.c     **** //  * 
+ 194:src/i2c.c     **** //  * Sends 7-bit address + R/W bit
+ 195:src/i2c.c     **** //  * 
+ 196:src/i2c.c     **** //  * Address byte format:
+ 197:src/i2c.c     **** //  * [A6 A5 A4 A3 A2 A1 A0 R/W]
+ 198:src/i2c.c     **** //  * 
+ 199:src/i2c.c     **** //  * After sending address, must wait for ADDR flag
+ 200:src/i2c.c     **** //  */
+ 201:src/i2c.c     **** // void I2C1_WriteAddress(uint8_t address, uint8_t direction)
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 5
+
+
+ 202:src/i2c.c     **** // {
+ 203:src/i2c.c     **** //     /* Send address byte
+ 204:src/i2c.c     **** //      * Shift 7-bit address left by 1, add R/W bit
+ 205:src/i2c.c     **** //      * 
+ 206:src/i2c.c     **** //      * Example: Address 0x18, Write
+ 207:src/i2c.c     **** //      * Result: 0x30 = 0011 0000
+ 208:src/i2c.c     **** //      *         [0x18 << 1] | 0
+ 209:src/i2c.c     **** //      */
+ 210:src/i2c.c     **** //     I2C1->DR = (address << 1) | direction;
+ 211:src/i2c.c     ****     
+ 212:src/i2c.c     **** //     /* Wait for ADDR (Address Sent) flag
+ 213:src/i2c.c     **** //      * ADDR=1 means:
+ 214:src/i2c.c     **** //      * - Address was sent
+ 215:src/i2c.c     **** //      * - ACK was received from slave
+ 216:src/i2c.c     **** //      * 
+ 217:src/i2c.c     **** //      * If no ACK, this will timeout (need error handling in production code)
+ 218:src/i2c.c     **** //      */
+ 219:src/i2c.c     **** //     while(!(I2C1->SR1 & I2C_SR1_ADDR));
+ 220:src/i2c.c     ****     
+ 221:src/i2c.c     **** //     /* Clear ADDR flag by reading SR1 followed by SR2
+ 222:src/i2c.c     **** //      * This is the documented sequence in the reference manual
+ 223:src/i2c.c     **** //      * 
+ 224:src/i2c.c     **** //      * Why? Hardware quirk - this specific sequence clears ADDR flag
+ 225:src/i2c.c     **** //      */
+ 226:src/i2c.c     **** //     (void)I2C1->SR1;  // Read SR1
+ 227:src/i2c.c     **** //     (void)I2C1->SR2;  // Read SR2
+ 228:src/i2c.c     **** // }
+ 229:src/i2c.c     **** 
+ 230:src/i2c.c     **** 
+ 231:src/i2c.c     **** // /* I2C1_Write()
+ 232:src/i2c.c     **** //  * 
+ 233:src/i2c.c     **** //  * Writes a single data byte to the bus
+ 234:src/i2c.c     **** //  * 
+ 235:src/i2c.c     **** //  * Process:
+ 236:src/i2c.c     **** //  * 1. Wait for TXE (Transmit Empty) flag
+ 237:src/i2c.c     **** //  * 2. Write data to DR
+ 238:src/i2c.c     **** //  * 3. Wait for BTF (Byte Transfer Finished) flag
+ 239:src/i2c.c     **** //  */
+ 240:src/i2c.c     **** // void I2C1_Write(uint8_t data)
+ 241:src/i2c.c     **** // {
+ 242:src/i2c.c     **** //     /* Wait for TXE (Transmit Data Register Empty)
+ 243:src/i2c.c     **** //      * TXE=1 means DR is empty and ready for new data
+ 244:src/i2c.c     **** //      * 
+ 245:src/i2c.c     **** //      * If TXE=0, previous byte is still being shifted out
+ 246:src/i2c.c     **** //      */
+ 247:src/i2c.c     **** //     while(!(I2C1->SR1 & I2C_SR1_TXE));
+ 248:src/i2c.c     ****     
+ 249:src/i2c.c     **** //     /* Write data to Data Register
+ 250:src/i2c.c     **** //      * Hardware will:
+ 251:src/i2c.c     **** //      * 1. Shift this byte out on SDA
+ 252:src/i2c.c     **** //      * 2. Wait for ACK from slave
+ 253:src/i2c.c     **** //      * 3. Set BTF when complete
+ 254:src/i2c.c     **** //      */
+ 255:src/i2c.c     **** //     I2C1->DR = data;
+ 256:src/i2c.c     ****     
+ 257:src/i2c.c     **** //     /* Wait for BTF (Byte Transfer Finished)
+ 258:src/i2c.c     **** //      * BTF=1 means:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 6
+
+
+ 259:src/i2c.c     **** //      * - Byte was sent
+ 260:src/i2c.c     **** //      * - ACK was received
+ 261:src/i2c.c     **** //      * - Shift register and DR are both empty
+ 262:src/i2c.c     **** //      * 
+ 263:src/i2c.c     **** //      * This ensures byte is completely transmitted before proceeding
+ 264:src/i2c.c     **** //      */
+ 265:src/i2c.c     **** //     while(!(I2C1->SR1 & I2C_SR1_BTF));
+ 266:src/i2c.c     **** // }
+ 267:src/i2c.c     **** 
+ 268:src/i2c.c     **** 
+ 269:src/i2c.c     **** // /* I2C1_Read()
+ 270:src/i2c.c     **** //  * 
+ 271:src/i2c.c     **** //  * Reads a single data byte from the bus
+ 272:src/i2c.c     **** //  * 
+ 273:src/i2c.c     **** //  * Parameters:
+ 274:src/i2c.c     **** //  *   ack - 1 to send ACK (more data coming)
+ 275:src/i2c.c     **** //  *         0 to send NACK (last byte, will STOP)
+ 276:src/i2c.c     **** //  * 
+ 277:src/i2c.c     **** //  * Process:
+ 278:src/i2c.c     **** //  * 1. Configure ACK/NACK for AFTER this byte
+ 279:src/i2c.c     **** //  * 2. Wait for RXNE (Receive Not Empty) flag
+ 280:src/i2c.c     **** //  * 3. Read data from DR
+ 281:src/i2c.c     **** //  */
+ 282:src/i2c.c     **** // uint8_t I2C1_Read(uint8_t ack)
+ 283:src/i2c.c     **** // {
+ 284:src/i2c.c     **** //     uint8_t data;
+ 285:src/i2c.c     ****     
+ 286:src/i2c.c     **** //     /* Configure ACK/NACK for the byte we're about to receive
+ 287:src/i2c.c     **** //      * 
+ 288:src/i2c.c     **** //      * Important: ACK must be configured BEFORE the byte is received
+ 289:src/i2c.c     **** //      * - ACK=1: Master will ACK, telling slave to send more
+ 290:src/i2c.c     **** //      * - ACK=0: Master will NACK, telling slave this is the last byte
+ 291:src/i2c.c     **** //      */
+ 292:src/i2c.c     **** //     if(ack) {
+ 293:src/i2c.c     **** //         I2C1->CR1 |= I2C_CR1_ACK;           // Enable ACK
+ 294:src/i2c.c     **** //     } else {
+ 295:src/i2c.c     **** //         I2C1->CR1 &= ~I2C_CR1_ACK;          // Disable ACK (NACK will be sent)
+ 296:src/i2c.c     **** //     }
+ 297:src/i2c.c     ****     
+ 298:src/i2c.c     **** //     /* Wait for RXNE (Receive Data Register Not Empty)
+ 299:src/i2c.c     **** //      * RXNE=1 means a byte has been received and is ready in DR
+ 300:src/i2c.c     **** //      */
+ 301:src/i2c.c     **** //     while(!(I2C1->SR1 & I2C_SR1_RXNE));
+ 302:src/i2c.c     ****     
+ 303:src/i2c.c     **** //     /* Read data from Data Register
+ 304:src/i2c.c     **** //      * Reading DR automatically:
+ 305:src/i2c.c     **** //      * 1. Clears RXNE flag
+ 306:src/i2c.c     **** //      * 2. Releases SCL to receive next byte (if ACK was sent)
+ 307:src/i2c.c     **** //      */
+ 308:src/i2c.c     **** //     data = I2C1->DR;
+ 309:src/i2c.c     ****     
+ 310:src/i2c.c     **** //     return data;
+ 311:src/i2c.c     **** // }
+ 312:src/i2c.c     **** 
+ 313:src/i2c.c     **** /* i2c.c - I2C Driver with Proper Reset and Error Handling */
+ 314:src/i2c.c     **** 
+ 315:src/i2c.c     **** #include "stm32f411xe.h"
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 7
+
+
+ 316:src/i2c.c     **** #include "i2c.h"
+ 317:src/i2c.c     **** 
+ 318:src/i2c.c     **** /* I2C1_Init - Initialize I2C peripheral with full reset */
+ 319:src/i2c.c     **** void I2C1_Init(uint32_t speed)
+ 320:src/i2c.c     **** {
+  29              		.loc 1 320 1
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 24
+  32              		@ frame_needed = 1, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34 0000 80B4     		push	{r7}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 4
+  37              		.cfi_offset 7, -4
+  38 0002 87B0     		sub	sp, sp, #28
+  39              	.LCFI1:
+  40              		.cfi_def_cfa_offset 32
+  41 0004 00AF     		add	r7, sp, #0
+  42              	.LCFI2:
+  43              		.cfi_def_cfa_register 7
+  44 0006 7860     		str	r0, [r7, #4]
+ 321:src/i2c.c     ****     // Enable clocks
+ 322:src/i2c.c     ****     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
+  45              		.loc 1 322 8
+  46 0008 4E4B     		ldr	r3, .L11
+  47 000a 1B6B     		ldr	r3, [r3, #48]
+  48 000c 4D4A     		ldr	r2, .L11
+  49              		.loc 1 322 18
+  50 000e 43F00203 		orr	r3, r3, #2
+  51 0012 1363     		str	r3, [r2, #48]
+ 323:src/i2c.c     ****     RCC->APB1ENR |= RCC_APB1ENR_I2C1EN;
+  52              		.loc 1 323 8
+  53 0014 4B4B     		ldr	r3, .L11
+  54 0016 1B6C     		ldr	r3, [r3, #64]
+  55 0018 4A4A     		ldr	r2, .L11
+  56              		.loc 1 323 18
+  57 001a 43F40013 		orr	r3, r3, #2097152
+  58 001e 1364     		str	r3, [r2, #64]
+ 324:src/i2c.c     ****     
+ 325:src/i2c.c     ****     // CRITICAL: Reset I2C peripheral completely
+ 326:src/i2c.c     ****     // This clears any stuck states from previous attempts
+ 327:src/i2c.c     ****     RCC->APB1RSTR |= RCC_APB1RSTR_I2C1RST;  // Assert reset
+  59              		.loc 1 327 8
+  60 0020 484B     		ldr	r3, .L11
+  61 0022 1B6A     		ldr	r3, [r3, #32]
+  62 0024 474A     		ldr	r2, .L11
+  63              		.loc 1 327 19
+  64 0026 43F40013 		orr	r3, r3, #2097152
+  65 002a 1362     		str	r3, [r2, #32]
+  66              	.LBB2:
+ 328:src/i2c.c     ****     for(volatile uint32_t i = 0; i < 1000; i++);  // Wait
+  67              		.loc 1 328 27
+  68 002c 0023     		movs	r3, #0
+  69 002e 7B61     		str	r3, [r7, #20]
+  70              		.loc 1 328 5
+  71 0030 02E0     		b	.L2
+  72              	.L3:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 8
+
+
+  73              		.loc 1 328 45 discriminator 3
+  74 0032 7B69     		ldr	r3, [r7, #20]
+  75 0034 0133     		adds	r3, r3, #1
+  76 0036 7B61     		str	r3, [r7, #20]
+  77              	.L2:
+  78              		.loc 1 328 36 discriminator 1
+  79 0038 7B69     		ldr	r3, [r7, #20]
+  80 003a B3F57A7F 		cmp	r3, #1000
+  81 003e F8D3     		bcc	.L3
+  82              	.LBE2:
+ 329:src/i2c.c     ****     RCC->APB1RSTR &= ~RCC_APB1RSTR_I2C1RST; // Release reset
+  83              		.loc 1 329 8
+  84 0040 404B     		ldr	r3, .L11
+  85 0042 1B6A     		ldr	r3, [r3, #32]
+  86 0044 3F4A     		ldr	r2, .L11
+  87              		.loc 1 329 19
+  88 0046 23F40013 		bic	r3, r3, #2097152
+  89 004a 1362     		str	r3, [r2, #32]
+  90              	.LBB3:
+ 330:src/i2c.c     ****     for(volatile uint32_t i = 0; i < 1000; i++);  // Wait for reset to complete
+  91              		.loc 1 330 27
+  92 004c 0023     		movs	r3, #0
+  93 004e 3B61     		str	r3, [r7, #16]
+  94              		.loc 1 330 5
+  95 0050 02E0     		b	.L4
+  96              	.L5:
+  97              		.loc 1 330 45 discriminator 3
+  98 0052 3B69     		ldr	r3, [r7, #16]
+  99 0054 0133     		adds	r3, r3, #1
+ 100 0056 3B61     		str	r3, [r7, #16]
+ 101              	.L4:
+ 102              		.loc 1 330 36 discriminator 1
+ 103 0058 3B69     		ldr	r3, [r7, #16]
+ 104 005a B3F57A7F 		cmp	r3, #1000
+ 105 005e F8D3     		bcc	.L5
+ 106              	.LBE3:
+ 331:src/i2c.c     ****     
+ 332:src/i2c.c     ****     // Configure GPIO pins for I2C
+ 333:src/i2c.c     ****     // PB8 = I2C1_SCL, PB9 = I2C1_SDA
+ 334:src/i2c.c     ****     
+ 335:src/i2c.c     ****     // Set alternate function mode (AF4 for I2C1)
+ 336:src/i2c.c     ****     GPIOB->MODER &= ~((3 << (8*2)) | (3 << (9*2)));
+ 107              		.loc 1 336 10
+ 108 0060 394B     		ldr	r3, .L11+4
+ 109 0062 1B68     		ldr	r3, [r3]
+ 110 0064 384A     		ldr	r2, .L11+4
+ 111              		.loc 1 336 18
+ 112 0066 23F47023 		bic	r3, r3, #983040
+ 113 006a 1360     		str	r3, [r2]
+ 337:src/i2c.c     ****     GPIOB->MODER |= (2 << (8*2)) | (2 << (9*2));
+ 114              		.loc 1 337 10
+ 115 006c 364B     		ldr	r3, .L11+4
+ 116 006e 1B68     		ldr	r3, [r3]
+ 117 0070 354A     		ldr	r2, .L11+4
+ 118              		.loc 1 337 18
+ 119 0072 43F42023 		orr	r3, r3, #655360
+ 120 0076 1360     		str	r3, [r2]
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 9
+
+
+ 338:src/i2c.c     ****     
+ 339:src/i2c.c     ****     // CRITICAL: Open-drain output type (required for I2C)
+ 340:src/i2c.c     ****     GPIOB->OTYPER |= (1 << 8) | (1 << 9);
+ 121              		.loc 1 340 10
+ 122 0078 334B     		ldr	r3, .L11+4
+ 123 007a 5B68     		ldr	r3, [r3, #4]
+ 124 007c 324A     		ldr	r2, .L11+4
+ 125              		.loc 1 340 19
+ 126 007e 43F44073 		orr	r3, r3, #768
+ 127 0082 5360     		str	r3, [r2, #4]
+ 341:src/i2c.c     ****     
+ 342:src/i2c.c     ****     // Enable internal pull-ups (in addition to external)
+ 343:src/i2c.c     ****     GPIOB->PUPDR &= ~((3 << (8*2)) | (3 << (9*2)));
+ 128              		.loc 1 343 10
+ 129 0084 304B     		ldr	r3, .L11+4
+ 130 0086 DB68     		ldr	r3, [r3, #12]
+ 131 0088 2F4A     		ldr	r2, .L11+4
+ 132              		.loc 1 343 18
+ 133 008a 23F47023 		bic	r3, r3, #983040
+ 134 008e D360     		str	r3, [r2, #12]
+ 344:src/i2c.c     ****     GPIOB->PUPDR |= (1 << (8*2)) | (1 << (9*2));
+ 135              		.loc 1 344 10
+ 136 0090 2D4B     		ldr	r3, .L11+4
+ 137 0092 DB68     		ldr	r3, [r3, #12]
+ 138 0094 2C4A     		ldr	r2, .L11+4
+ 139              		.loc 1 344 18
+ 140 0096 43F4A023 		orr	r3, r3, #327680
+ 141 009a D360     		str	r3, [r2, #12]
+ 345:src/i2c.c     ****     
+ 346:src/i2c.c     ****     // High speed
+ 347:src/i2c.c     ****     GPIOB->OSPEEDR |= (3 << (8*2)) | (3 << (9*2));
+ 142              		.loc 1 347 10
+ 143 009c 2A4B     		ldr	r3, .L11+4
+ 144 009e 9B68     		ldr	r3, [r3, #8]
+ 145 00a0 294A     		ldr	r2, .L11+4
+ 146              		.loc 1 347 20
+ 147 00a2 43F47023 		orr	r3, r3, #983040
+ 148 00a6 9360     		str	r3, [r2, #8]
+ 348:src/i2c.c     ****     
+ 349:src/i2c.c     ****     // Set alternate function to AF4 (I2C1)
+ 350:src/i2c.c     ****     GPIOB->AFR[1] &= ~((0xF << ((8-8)*4)) | (0xF << ((9-8)*4)));
+ 149              		.loc 1 350 10
+ 150 00a8 274B     		ldr	r3, .L11+4
+ 151              		.loc 1 350 15
+ 152 00aa 5B6A     		ldr	r3, [r3, #36]
+ 153              		.loc 1 350 10
+ 154 00ac 264A     		ldr	r2, .L11+4
+ 155              		.loc 1 350 19
+ 156 00ae 23F0FF03 		bic	r3, r3, #255
+ 157 00b2 5362     		str	r3, [r2, #36]
+ 351:src/i2c.c     ****     GPIOB->AFR[1] |= (4 << ((8-8)*4)) | (4 << ((9-8)*4));
+ 158              		.loc 1 351 10
+ 159 00b4 244B     		ldr	r3, .L11+4
+ 160              		.loc 1 351 15
+ 161 00b6 5B6A     		ldr	r3, [r3, #36]
+ 162              		.loc 1 351 10
+ 163 00b8 234A     		ldr	r2, .L11+4
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 10
+
+
+ 164              		.loc 1 351 19
+ 165 00ba 43F04403 		orr	r3, r3, #68
+ 166 00be 5362     		str	r3, [r2, #36]
+ 352:src/i2c.c     ****     
+ 353:src/i2c.c     ****     // Disable I2C before configuration
+ 354:src/i2c.c     ****     I2C1->CR1 &= ~I2C_CR1_PE;
+ 167              		.loc 1 354 9
+ 168 00c0 224B     		ldr	r3, .L11+8
+ 169 00c2 1B68     		ldr	r3, [r3]
+ 170 00c4 214A     		ldr	r2, .L11+8
+ 171              		.loc 1 354 15
+ 172 00c6 23F00103 		bic	r3, r3, #1
+ 173 00ca 1360     		str	r3, [r2]
+ 355:src/i2c.c     ****     
+ 356:src/i2c.c     ****     // Wait for peripheral to be fully disabled
+ 357:src/i2c.c     ****     while(I2C1->CR1 & I2C_CR1_PE);
+ 174              		.loc 1 357 10
+ 175 00cc 00BF     		nop
+ 176              	.L6:
+ 177              		.loc 1 357 15 discriminator 1
+ 178 00ce 1F4B     		ldr	r3, .L11+8
+ 179 00d0 1B68     		ldr	r3, [r3]
+ 180              		.loc 1 357 21 discriminator 1
+ 181 00d2 03F00103 		and	r3, r3, #1
+ 182              		.loc 1 357 11 discriminator 1
+ 183 00d6 002B     		cmp	r3, #0
+ 184 00d8 F9D1     		bne	.L6
+ 358:src/i2c.c     ****     
+ 359:src/i2c.c     ****     // Clear all flags by reading SR1 and SR2
+ 360:src/i2c.c     ****     (void)I2C1->SR1;
+ 185              		.loc 1 360 15
+ 186 00da 1C4B     		ldr	r3, .L11+8
+ 187              		.loc 1 360 5
+ 188 00dc 5B69     		ldr	r3, [r3, #20]
+ 361:src/i2c.c     ****     (void)I2C1->SR2;
+ 189              		.loc 1 361 15
+ 190 00de 1B4B     		ldr	r3, .L11+8
+ 191              		.loc 1 361 5
+ 192 00e0 9B69     		ldr	r3, [r3, #24]
+ 362:src/i2c.c     ****     
+ 363:src/i2c.c     ****     // Configure I2C timing based on speed
+ 364:src/i2c.c     ****     if(speed == I2C_SPEED_STANDARD) {
+ 193              		.loc 1 364 7
+ 194 00e2 7B68     		ldr	r3, [r7, #4]
+ 195 00e4 1A4A     		ldr	r2, .L11+12
+ 196 00e6 9342     		cmp	r3, r2
+ 197 00e8 09D1     		bne	.L7
+ 365:src/i2c.c     ****         // Standard mode: 100 kHz
+ 366:src/i2c.c     ****         // APB1 = 50 MHz, want 100 kHz I2C
+ 367:src/i2c.c     ****         
+ 368:src/i2c.c     ****         // Set APB1 frequency in CR2 (50 MHz)
+ 369:src/i2c.c     ****         I2C1->CR2 = 50;
+ 198              		.loc 1 369 13
+ 199 00ea 184B     		ldr	r3, .L11+8
+ 200              		.loc 1 369 19
+ 201 00ec 3222     		movs	r2, #50
+ 202 00ee 5A60     		str	r2, [r3, #4]
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 11
+
+
+ 370:src/i2c.c     ****         
+ 371:src/i2c.c     ****         // Configure CCR for 100 kHz
+ 372:src/i2c.c     ****         // T_high = T_low = CCR * T_PCLK1
+ 373:src/i2c.c     ****         // CCR = F_PCLK1 / (2 * F_I2C)
+ 374:src/i2c.c     ****         // CCR = 50,000,000 / (2 * 100,000) = 250
+ 375:src/i2c.c     ****         I2C1->CCR = 250;
+ 203              		.loc 1 375 13
+ 204 00f0 164B     		ldr	r3, .L11+8
+ 205              		.loc 1 375 19
+ 206 00f2 FA22     		movs	r2, #250
+ 207 00f4 DA61     		str	r2, [r3, #28]
+ 376:src/i2c.c     ****         
+ 377:src/i2c.c     ****         // Configure rise time (TRISE)
+ 378:src/i2c.c     ****         // For standard mode: max rise time = 1000ns
+ 379:src/i2c.c     ****         // TRISE = (1000ns / 20ns) + 1 = 51
+ 380:src/i2c.c     ****         I2C1->TRISE = 51;
+ 208              		.loc 1 380 13
+ 209 00f6 154B     		ldr	r3, .L11+8
+ 210              		.loc 1 380 21
+ 211 00f8 3322     		movs	r2, #51
+ 212 00fa 1A62     		str	r2, [r3, #32]
+ 213 00fc 09E0     		b	.L8
+ 214              	.L7:
+ 381:src/i2c.c     ****         
+ 382:src/i2c.c     ****     } else {
+ 383:src/i2c.c     ****         // Fast mode: 400 kHz
+ 384:src/i2c.c     ****         I2C1->CR2 = 50;
+ 215              		.loc 1 384 13
+ 216 00fe 134B     		ldr	r3, .L11+8
+ 217              		.loc 1 384 19
+ 218 0100 3222     		movs	r2, #50
+ 219 0102 5A60     		str	r2, [r3, #4]
+ 385:src/i2c.c     ****         I2C1->CCR = I2C_CCR_FS | 42;  // Fast mode
+ 220              		.loc 1 385 13
+ 221 0104 114B     		ldr	r3, .L11+8
+ 222              		.loc 1 385 19
+ 223 0106 48F22A02 		movw	r2, #32810
+ 224 010a DA61     		str	r2, [r3, #28]
+ 386:src/i2c.c     ****         I2C1->TRISE = 16;
+ 225              		.loc 1 386 13
+ 226 010c 0F4B     		ldr	r3, .L11+8
+ 227              		.loc 1 386 21
+ 228 010e 1022     		movs	r2, #16
+ 229 0110 1A62     		str	r2, [r3, #32]
+ 230              	.L8:
+ 387:src/i2c.c     ****     }
+ 388:src/i2c.c     ****     
+ 389:src/i2c.c     ****     // Enable I2C peripheral
+ 390:src/i2c.c     ****     I2C1->CR1 |= I2C_CR1_PE;
+ 231              		.loc 1 390 9
+ 232 0112 0E4B     		ldr	r3, .L11+8
+ 233 0114 1B68     		ldr	r3, [r3]
+ 234 0116 0D4A     		ldr	r2, .L11+8
+ 235              		.loc 1 390 15
+ 236 0118 43F00103 		orr	r3, r3, #1
+ 237 011c 1360     		str	r3, [r2]
+ 238              	.LBB4:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 12
+
+
+ 391:src/i2c.c     ****     
+ 392:src/i2c.c     ****     // Small delay after enabling
+ 393:src/i2c.c     ****     for(volatile uint32_t i = 0; i < 10000; i++);
+ 239              		.loc 1 393 27
+ 240 011e 0023     		movs	r3, #0
+ 241 0120 FB60     		str	r3, [r7, #12]
+ 242              		.loc 1 393 5
+ 243 0122 02E0     		b	.L9
+ 244              	.L10:
+ 245              		.loc 1 393 46 discriminator 3
+ 246 0124 FB68     		ldr	r3, [r7, #12]
+ 247 0126 0133     		adds	r3, r3, #1
+ 248 0128 FB60     		str	r3, [r7, #12]
+ 249              	.L9:
+ 250              		.loc 1 393 36 discriminator 1
+ 251 012a FB68     		ldr	r3, [r7, #12]
+ 252 012c 42F20F72 		movw	r2, #9999
+ 253 0130 9342     		cmp	r3, r2
+ 254 0132 F7D9     		bls	.L10
+ 255              	.LBE4:
+ 394:src/i2c.c     **** }
+ 256              		.loc 1 394 1
+ 257 0134 00BF     		nop
+ 258 0136 00BF     		nop
+ 259 0138 1C37     		adds	r7, r7, #28
+ 260              	.LCFI3:
+ 261              		.cfi_def_cfa_offset 4
+ 262 013a BD46     		mov	sp, r7
+ 263              	.LCFI4:
+ 264              		.cfi_def_cfa_register 13
+ 265              		@ sp needed
+ 266 013c 5DF8047B 		ldr	r7, [sp], #4
+ 267              	.LCFI5:
+ 268              		.cfi_restore 7
+ 269              		.cfi_def_cfa_offset 0
+ 270 0140 7047     		bx	lr
+ 271              	.L12:
+ 272 0142 00BF     		.align	2
+ 273              	.L11:
+ 274 0144 00380240 		.word	1073887232
+ 275 0148 00040240 		.word	1073873920
+ 276 014c 00540040 		.word	1073763328
+ 277 0150 A0860100 		.word	100000
+ 278              		.cfi_endproc
+ 279              	.LFE134:
+ 281              		.section	.text.I2C1_Start,"ax",%progbits
+ 282              		.align	1
+ 283              		.global	I2C1_Start
+ 284              		.syntax unified
+ 285              		.thumb
+ 286              		.thumb_func
+ 288              	I2C1_Start:
+ 289              	.LFB135:
+ 395:src/i2c.c     **** 
+ 396:src/i2c.c     **** /* I2C1_Start - Generate START condition */
+ 397:src/i2c.c     **** void I2C1_Start(void)
+ 398:src/i2c.c     **** {
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 13
+
+
+ 290              		.loc 1 398 1
+ 291              		.cfi_startproc
+ 292              		@ args = 0, pretend = 0, frame = 8
+ 293              		@ frame_needed = 1, uses_anonymous_args = 0
+ 294              		@ link register save eliminated.
+ 295 0000 80B4     		push	{r7}
+ 296              	.LCFI6:
+ 297              		.cfi_def_cfa_offset 4
+ 298              		.cfi_offset 7, -4
+ 299 0002 83B0     		sub	sp, sp, #12
+ 300              	.LCFI7:
+ 301              		.cfi_def_cfa_offset 16
+ 302 0004 00AF     		add	r7, sp, #0
+ 303              	.LCFI8:
+ 304              		.cfi_def_cfa_register 7
+ 399:src/i2c.c     ****     // Clear any previous ADDR or other flags
+ 400:src/i2c.c     ****     (void)I2C1->SR1;
+ 305              		.loc 1 400 15
+ 306 0006 124B     		ldr	r3, .L17
+ 307              		.loc 1 400 5
+ 308 0008 5B69     		ldr	r3, [r3, #20]
+ 401:src/i2c.c     ****     (void)I2C1->SR2;
+ 309              		.loc 1 401 15
+ 310 000a 114B     		ldr	r3, .L17
+ 311              		.loc 1 401 5
+ 312 000c 9B69     		ldr	r3, [r3, #24]
+ 402:src/i2c.c     ****     
+ 403:src/i2c.c     ****     // Generate START condition
+ 404:src/i2c.c     ****     I2C1->CR1 |= I2C_CR1_START;
+ 313              		.loc 1 404 9
+ 314 000e 104B     		ldr	r3, .L17
+ 315 0010 1B68     		ldr	r3, [r3]
+ 316 0012 0F4A     		ldr	r2, .L17
+ 317              		.loc 1 404 15
+ 318 0014 43F48073 		orr	r3, r3, #256
+ 319 0018 1360     		str	r3, [r2]
+ 405:src/i2c.c     ****     
+ 406:src/i2c.c     ****     // Wait for START condition to be generated (SB flag)
+ 407:src/i2c.c     ****     uint32_t timeout = 100000;
+ 320              		.loc 1 407 14
+ 321 001a 0E4B     		ldr	r3, .L17+4
+ 322 001c 7B60     		str	r3, [r7, #4]
+ 408:src/i2c.c     ****     while(!(I2C1->SR1 & I2C_SR1_SB)) {
+ 323              		.loc 1 408 10
+ 324 001e 0CE0     		b	.L14
+ 325              	.L16:
+ 409:src/i2c.c     ****         if(--timeout == 0) {
+ 326              		.loc 1 409 11
+ 327 0020 7B68     		ldr	r3, [r7, #4]
+ 328 0022 013B     		subs	r3, r3, #1
+ 329 0024 7B60     		str	r3, [r7, #4]
+ 330 0026 7B68     		ldr	r3, [r7, #4]
+ 331 0028 002B     		cmp	r3, #0
+ 332 002a 06D1     		bne	.L14
+ 410:src/i2c.c     ****             // Timeout - reset and return
+ 411:src/i2c.c     ****             I2C1->CR1 |= I2C_CR1_STOP;
+ 333              		.loc 1 411 17
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 14
+
+
+ 334 002c 084B     		ldr	r3, .L17
+ 335 002e 1B68     		ldr	r3, [r3]
+ 336 0030 074A     		ldr	r2, .L17
+ 337              		.loc 1 411 23
+ 338 0032 43F40073 		orr	r3, r3, #512
+ 339 0036 1360     		str	r3, [r2]
+ 412:src/i2c.c     ****             return;
+ 340              		.loc 1 412 13
+ 341 0038 05E0     		b	.L13
+ 342              	.L14:
+ 408:src/i2c.c     ****         if(--timeout == 0) {
+ 343              		.loc 1 408 17
+ 344 003a 054B     		ldr	r3, .L17
+ 345 003c 5B69     		ldr	r3, [r3, #20]
+ 408:src/i2c.c     ****         if(--timeout == 0) {
+ 346              		.loc 1 408 23
+ 347 003e 03F00103 		and	r3, r3, #1
+ 408:src/i2c.c     ****         if(--timeout == 0) {
+ 348              		.loc 1 408 11
+ 349 0042 002B     		cmp	r3, #0
+ 350 0044 ECD0     		beq	.L16
+ 351              	.L13:
+ 413:src/i2c.c     ****         }
+ 414:src/i2c.c     ****     }
+ 415:src/i2c.c     **** }
+ 352              		.loc 1 415 1
+ 353 0046 0C37     		adds	r7, r7, #12
+ 354              	.LCFI9:
+ 355              		.cfi_def_cfa_offset 4
+ 356 0048 BD46     		mov	sp, r7
+ 357              	.LCFI10:
+ 358              		.cfi_def_cfa_register 13
+ 359              		@ sp needed
+ 360 004a 5DF8047B 		ldr	r7, [sp], #4
+ 361              	.LCFI11:
+ 362              		.cfi_restore 7
+ 363              		.cfi_def_cfa_offset 0
+ 364 004e 7047     		bx	lr
+ 365              	.L18:
+ 366              		.align	2
+ 367              	.L17:
+ 368 0050 00540040 		.word	1073763328
+ 369 0054 A0860100 		.word	100000
+ 370              		.cfi_endproc
+ 371              	.LFE135:
+ 373              		.section	.text.I2C1_Stop,"ax",%progbits
+ 374              		.align	1
+ 375              		.global	I2C1_Stop
+ 376              		.syntax unified
+ 377              		.thumb
+ 378              		.thumb_func
+ 380              	I2C1_Stop:
+ 381              	.LFB136:
+ 416:src/i2c.c     **** 
+ 417:src/i2c.c     **** /* I2C1_Stop - Generate STOP condition */
+ 418:src/i2c.c     **** void I2C1_Stop(void)
+ 419:src/i2c.c     **** {
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 15
+
+
+ 382              		.loc 1 419 1
+ 383              		.cfi_startproc
+ 384              		@ args = 0, pretend = 0, frame = 8
+ 385              		@ frame_needed = 1, uses_anonymous_args = 0
+ 386              		@ link register save eliminated.
+ 387 0000 80B4     		push	{r7}
+ 388              	.LCFI12:
+ 389              		.cfi_def_cfa_offset 4
+ 390              		.cfi_offset 7, -4
+ 391 0002 83B0     		sub	sp, sp, #12
+ 392              	.LCFI13:
+ 393              		.cfi_def_cfa_offset 16
+ 394 0004 00AF     		add	r7, sp, #0
+ 395              	.LCFI14:
+ 396              		.cfi_def_cfa_register 7
+ 420:src/i2c.c     ****     // Generate STOP condition
+ 421:src/i2c.c     ****     I2C1->CR1 |= I2C_CR1_STOP;
+ 397              		.loc 1 421 9
+ 398 0006 0B4B     		ldr	r3, .L22
+ 399 0008 1B68     		ldr	r3, [r3]
+ 400 000a 0A4A     		ldr	r2, .L22
+ 401              		.loc 1 421 15
+ 402 000c 43F40073 		orr	r3, r3, #512
+ 403 0010 1360     		str	r3, [r2]
+ 404              	.LBB5:
+ 422:src/i2c.c     ****     
+ 423:src/i2c.c     ****     // Small delay for STOP to complete
+ 424:src/i2c.c     ****     for(volatile uint32_t i = 0; i < 1000; i++);
+ 405              		.loc 1 424 27
+ 406 0012 0023     		movs	r3, #0
+ 407 0014 7B60     		str	r3, [r7, #4]
+ 408              		.loc 1 424 5
+ 409 0016 02E0     		b	.L20
+ 410              	.L21:
+ 411              		.loc 1 424 45 discriminator 3
+ 412 0018 7B68     		ldr	r3, [r7, #4]
+ 413 001a 0133     		adds	r3, r3, #1
+ 414 001c 7B60     		str	r3, [r7, #4]
+ 415              	.L20:
+ 416              		.loc 1 424 36 discriminator 1
+ 417 001e 7B68     		ldr	r3, [r7, #4]
+ 418 0020 B3F57A7F 		cmp	r3, #1000
+ 419 0024 F8D3     		bcc	.L21
+ 420              	.LBE5:
+ 425:src/i2c.c     **** }
+ 421              		.loc 1 425 1
+ 422 0026 00BF     		nop
+ 423 0028 00BF     		nop
+ 424 002a 0C37     		adds	r7, r7, #12
+ 425              	.LCFI15:
+ 426              		.cfi_def_cfa_offset 4
+ 427 002c BD46     		mov	sp, r7
+ 428              	.LCFI16:
+ 429              		.cfi_def_cfa_register 13
+ 430              		@ sp needed
+ 431 002e 5DF8047B 		ldr	r7, [sp], #4
+ 432              	.LCFI17:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 16
+
+
+ 433              		.cfi_restore 7
+ 434              		.cfi_def_cfa_offset 0
+ 435 0032 7047     		bx	lr
+ 436              	.L23:
+ 437              		.align	2
+ 438              	.L22:
+ 439 0034 00540040 		.word	1073763328
+ 440              		.cfi_endproc
+ 441              	.LFE136:
+ 443              		.section	.text.I2C1_WriteAddress,"ax",%progbits
+ 444              		.align	1
+ 445              		.global	I2C1_WriteAddress
+ 446              		.syntax unified
+ 447              		.thumb
+ 448              		.thumb_func
+ 450              	I2C1_WriteAddress:
+ 451              	.LFB137:
+ 426:src/i2c.c     **** 
+ 427:src/i2c.c     **** /* I2C1_WriteAddress - Send address byte with timeout */
+ 428:src/i2c.c     **** void I2C1_WriteAddress(uint8_t address, uint8_t direction)
+ 429:src/i2c.c     **** {
+ 452              		.loc 1 429 1
+ 453              		.cfi_startproc
+ 454              		@ args = 0, pretend = 0, frame = 16
+ 455              		@ frame_needed = 1, uses_anonymous_args = 0
+ 456              		@ link register save eliminated.
+ 457 0000 80B4     		push	{r7}
+ 458              	.LCFI18:
+ 459              		.cfi_def_cfa_offset 4
+ 460              		.cfi_offset 7, -4
+ 461 0002 85B0     		sub	sp, sp, #20
+ 462              	.LCFI19:
+ 463              		.cfi_def_cfa_offset 24
+ 464 0004 00AF     		add	r7, sp, #0
+ 465              	.LCFI20:
+ 466              		.cfi_def_cfa_register 7
+ 467 0006 0346     		mov	r3, r0
+ 468 0008 0A46     		mov	r2, r1
+ 469 000a FB71     		strb	r3, [r7, #7]
+ 470 000c 1346     		mov	r3, r2
+ 471 000e BB71     		strb	r3, [r7, #6]
+ 430:src/i2c.c     ****     // Send address + direction bit
+ 431:src/i2c.c     ****     I2C1->DR = (address << 1) | direction;
+ 472              		.loc 1 431 25
+ 473 0010 FB79     		ldrb	r3, [r7, #7]	@ zero_extendqisi2
+ 474 0012 5A00     		lsls	r2, r3, #1
+ 475              		.loc 1 431 31
+ 476 0014 BB79     		ldrb	r3, [r7, #6]	@ zero_extendqisi2
+ 477 0016 1A43     		orrs	r2, r2, r3
+ 478              		.loc 1 431 9
+ 479 0018 194B     		ldr	r3, .L29
+ 480              		.loc 1 431 14
+ 481 001a 1A61     		str	r2, [r3, #16]
+ 432:src/i2c.c     ****     
+ 433:src/i2c.c     ****     // Wait for ADDR flag with timeout
+ 434:src/i2c.c     ****     uint32_t timeout = 100000;
+ 482              		.loc 1 434 14
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 17
+
+
+ 483 001c 194B     		ldr	r3, .L29+4
+ 484 001e FB60     		str	r3, [r7, #12]
+ 435:src/i2c.c     ****     while(!(I2C1->SR1 & I2C_SR1_ADDR)) {
+ 485              		.loc 1 435 10
+ 486 0020 1FE0     		b	.L25
+ 487              	.L28:
+ 436:src/i2c.c     ****         if(--timeout == 0) {
+ 488              		.loc 1 436 11
+ 489 0022 FB68     		ldr	r3, [r7, #12]
+ 490 0024 013B     		subs	r3, r3, #1
+ 491 0026 FB60     		str	r3, [r7, #12]
+ 492 0028 FB68     		ldr	r3, [r7, #12]
+ 493 002a 002B     		cmp	r3, #0
+ 494 002c 06D1     		bne	.L26
+ 437:src/i2c.c     ****             // No ACK received - device not present
+ 438:src/i2c.c     ****             I2C1->CR1 |= I2C_CR1_STOP;
+ 495              		.loc 1 438 17
+ 496 002e 144B     		ldr	r3, .L29
+ 497 0030 1B68     		ldr	r3, [r3]
+ 498 0032 134A     		ldr	r2, .L29
+ 499              		.loc 1 438 23
+ 500 0034 43F40073 		orr	r3, r3, #512
+ 501 0038 1360     		str	r3, [r2]
+ 439:src/i2c.c     ****             return;
+ 502              		.loc 1 439 13
+ 503 003a 1CE0     		b	.L24
+ 504              	.L26:
+ 440:src/i2c.c     ****         }
+ 441:src/i2c.c     ****         
+ 442:src/i2c.c     ****         // Check for acknowledge failure
+ 443:src/i2c.c     ****         if(I2C1->SR1 & I2C_SR1_AF) {
+ 505              		.loc 1 443 16
+ 506 003c 104B     		ldr	r3, .L29
+ 507 003e 5B69     		ldr	r3, [r3, #20]
+ 508              		.loc 1 443 22
+ 509 0040 03F48063 		and	r3, r3, #1024
+ 510              		.loc 1 443 11
+ 511 0044 002B     		cmp	r3, #0
+ 512 0046 0CD0     		beq	.L25
+ 444:src/i2c.c     ****             // Clear AF flag
+ 445:src/i2c.c     ****             I2C1->SR1 &= ~I2C_SR1_AF;
+ 513              		.loc 1 445 17
+ 514 0048 0D4B     		ldr	r3, .L29
+ 515 004a 5B69     		ldr	r3, [r3, #20]
+ 516 004c 0C4A     		ldr	r2, .L29
+ 517              		.loc 1 445 23
+ 518 004e 23F48063 		bic	r3, r3, #1024
+ 519 0052 5361     		str	r3, [r2, #20]
+ 446:src/i2c.c     ****             I2C1->CR1 |= I2C_CR1_STOP;
+ 520              		.loc 1 446 17
+ 521 0054 0A4B     		ldr	r3, .L29
+ 522 0056 1B68     		ldr	r3, [r3]
+ 523 0058 094A     		ldr	r2, .L29
+ 524              		.loc 1 446 23
+ 525 005a 43F40073 		orr	r3, r3, #512
+ 526 005e 1360     		str	r3, [r2]
+ 447:src/i2c.c     ****             return;
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 18
+
+
+ 527              		.loc 1 447 13
+ 528 0060 09E0     		b	.L24
+ 529              	.L25:
+ 435:src/i2c.c     ****         if(--timeout == 0) {
+ 530              		.loc 1 435 17
+ 531 0062 074B     		ldr	r3, .L29
+ 532 0064 5B69     		ldr	r3, [r3, #20]
+ 435:src/i2c.c     ****         if(--timeout == 0) {
+ 533              		.loc 1 435 23
+ 534 0066 03F00203 		and	r3, r3, #2
+ 435:src/i2c.c     ****         if(--timeout == 0) {
+ 535              		.loc 1 435 11
+ 536 006a 002B     		cmp	r3, #0
+ 537 006c D9D0     		beq	.L28
+ 448:src/i2c.c     ****         }
+ 449:src/i2c.c     ****     }
+ 450:src/i2c.c     ****     
+ 451:src/i2c.c     ****     // Clear ADDR flag by reading SR1 then SR2
+ 452:src/i2c.c     ****     (void)I2C1->SR1;
+ 538              		.loc 1 452 15
+ 539 006e 044B     		ldr	r3, .L29
+ 540              		.loc 1 452 5
+ 541 0070 5B69     		ldr	r3, [r3, #20]
+ 453:src/i2c.c     ****     (void)I2C1->SR2;
+ 542              		.loc 1 453 15
+ 543 0072 034B     		ldr	r3, .L29
+ 544              		.loc 1 453 5
+ 545 0074 9B69     		ldr	r3, [r3, #24]
+ 546              	.L24:
+ 454:src/i2c.c     **** }
+ 547              		.loc 1 454 1
+ 548 0076 1437     		adds	r7, r7, #20
+ 549              	.LCFI21:
+ 550              		.cfi_def_cfa_offset 4
+ 551 0078 BD46     		mov	sp, r7
+ 552              	.LCFI22:
+ 553              		.cfi_def_cfa_register 13
+ 554              		@ sp needed
+ 555 007a 5DF8047B 		ldr	r7, [sp], #4
+ 556              	.LCFI23:
+ 557              		.cfi_restore 7
+ 558              		.cfi_def_cfa_offset 0
+ 559 007e 7047     		bx	lr
+ 560              	.L30:
+ 561              		.align	2
+ 562              	.L29:
+ 563 0080 00540040 		.word	1073763328
+ 564 0084 A0860100 		.word	100000
+ 565              		.cfi_endproc
+ 566              	.LFE137:
+ 568              		.section	.text.I2C1_Write,"ax",%progbits
+ 569              		.align	1
+ 570              		.global	I2C1_Write
+ 571              		.syntax unified
+ 572              		.thumb
+ 573              		.thumb_func
+ 575              	I2C1_Write:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 19
+
+
+ 576              	.LFB138:
+ 455:src/i2c.c     **** 
+ 456:src/i2c.c     **** /* I2C1_Write - Write data byte with timeout */
+ 457:src/i2c.c     **** void I2C1_Write(uint8_t data)
+ 458:src/i2c.c     **** {
+ 577              		.loc 1 458 1
+ 578              		.cfi_startproc
+ 579              		@ args = 0, pretend = 0, frame = 16
+ 580              		@ frame_needed = 1, uses_anonymous_args = 0
+ 581              		@ link register save eliminated.
+ 582 0000 80B4     		push	{r7}
+ 583              	.LCFI24:
+ 584              		.cfi_def_cfa_offset 4
+ 585              		.cfi_offset 7, -4
+ 586 0002 85B0     		sub	sp, sp, #20
+ 587              	.LCFI25:
+ 588              		.cfi_def_cfa_offset 24
+ 589 0004 00AF     		add	r7, sp, #0
+ 590              	.LCFI26:
+ 591              		.cfi_def_cfa_register 7
+ 592 0006 0346     		mov	r3, r0
+ 593 0008 FB71     		strb	r3, [r7, #7]
+ 459:src/i2c.c     ****     // Wait for TXE flag with timeout
+ 460:src/i2c.c     ****     uint32_t timeout = 100000;
+ 594              		.loc 1 460 14
+ 595 000a 1A4B     		ldr	r3, .L37
+ 596 000c FB60     		str	r3, [r7, #12]
+ 461:src/i2c.c     ****     while(!(I2C1->SR1 & I2C_SR1_TXE)) {
+ 597              		.loc 1 461 10
+ 598 000e 0CE0     		b	.L32
+ 599              	.L34:
+ 462:src/i2c.c     ****         if(--timeout == 0) {
+ 600              		.loc 1 462 11
+ 601 0010 FB68     		ldr	r3, [r7, #12]
+ 602 0012 013B     		subs	r3, r3, #1
+ 603 0014 FB60     		str	r3, [r7, #12]
+ 604 0016 FB68     		ldr	r3, [r7, #12]
+ 605 0018 002B     		cmp	r3, #0
+ 606 001a 06D1     		bne	.L32
+ 463:src/i2c.c     ****             I2C1->CR1 |= I2C_CR1_STOP;
+ 607              		.loc 1 463 17
+ 608 001c 164B     		ldr	r3, .L37+4
+ 609 001e 1B68     		ldr	r3, [r3]
+ 610 0020 154A     		ldr	r2, .L37+4
+ 611              		.loc 1 463 23
+ 612 0022 43F40073 		orr	r3, r3, #512
+ 613 0026 1360     		str	r3, [r2]
+ 464:src/i2c.c     ****             return;
+ 614              		.loc 1 464 13
+ 615 0028 1EE0     		b	.L31
+ 616              	.L32:
+ 461:src/i2c.c     ****         if(--timeout == 0) {
+ 617              		.loc 1 461 17
+ 618 002a 134B     		ldr	r3, .L37+4
+ 619 002c 5B69     		ldr	r3, [r3, #20]
+ 461:src/i2c.c     ****         if(--timeout == 0) {
+ 620              		.loc 1 461 23
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 20
+
+
+ 621 002e 03F08003 		and	r3, r3, #128
+ 461:src/i2c.c     ****         if(--timeout == 0) {
+ 622              		.loc 1 461 11
+ 623 0032 002B     		cmp	r3, #0
+ 624 0034 ECD0     		beq	.L34
+ 465:src/i2c.c     ****         }
+ 466:src/i2c.c     ****     }
+ 467:src/i2c.c     ****     
+ 468:src/i2c.c     ****     // Write data
+ 469:src/i2c.c     ****     I2C1->DR = data;
+ 625              		.loc 1 469 9
+ 626 0036 104A     		ldr	r2, .L37+4
+ 627              		.loc 1 469 14
+ 628 0038 FB79     		ldrb	r3, [r7, #7]	@ zero_extendqisi2
+ 629 003a 1361     		str	r3, [r2, #16]
+ 470:src/i2c.c     ****     
+ 471:src/i2c.c     ****     // Wait for BTF flag with timeout
+ 472:src/i2c.c     ****     timeout = 100000;
+ 630              		.loc 1 472 13
+ 631 003c 0D4B     		ldr	r3, .L37
+ 632 003e FB60     		str	r3, [r7, #12]
+ 473:src/i2c.c     ****     while(!(I2C1->SR1 & I2C_SR1_BTF)) {
+ 633              		.loc 1 473 10
+ 634 0040 0CE0     		b	.L35
+ 635              	.L36:
+ 474:src/i2c.c     ****         if(--timeout == 0) {
+ 636              		.loc 1 474 11
+ 637 0042 FB68     		ldr	r3, [r7, #12]
+ 638 0044 013B     		subs	r3, r3, #1
+ 639 0046 FB60     		str	r3, [r7, #12]
+ 640 0048 FB68     		ldr	r3, [r7, #12]
+ 641 004a 002B     		cmp	r3, #0
+ 642 004c 06D1     		bne	.L35
+ 475:src/i2c.c     ****             I2C1->CR1 |= I2C_CR1_STOP;
+ 643              		.loc 1 475 17
+ 644 004e 0A4B     		ldr	r3, .L37+4
+ 645 0050 1B68     		ldr	r3, [r3]
+ 646 0052 094A     		ldr	r2, .L37+4
+ 647              		.loc 1 475 23
+ 648 0054 43F40073 		orr	r3, r3, #512
+ 649 0058 1360     		str	r3, [r2]
+ 476:src/i2c.c     ****             return;
+ 650              		.loc 1 476 13
+ 651 005a 05E0     		b	.L31
+ 652              	.L35:
+ 473:src/i2c.c     ****         if(--timeout == 0) {
+ 653              		.loc 1 473 17
+ 654 005c 064B     		ldr	r3, .L37+4
+ 655 005e 5B69     		ldr	r3, [r3, #20]
+ 473:src/i2c.c     ****         if(--timeout == 0) {
+ 656              		.loc 1 473 23
+ 657 0060 03F00403 		and	r3, r3, #4
+ 473:src/i2c.c     ****         if(--timeout == 0) {
+ 658              		.loc 1 473 11
+ 659 0064 002B     		cmp	r3, #0
+ 660 0066 ECD0     		beq	.L36
+ 661              	.L31:
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 21
+
+
+ 477:src/i2c.c     ****         }
+ 478:src/i2c.c     ****     }
+ 479:src/i2c.c     **** }
+ 662              		.loc 1 479 1
+ 663 0068 1437     		adds	r7, r7, #20
+ 664              	.LCFI27:
+ 665              		.cfi_def_cfa_offset 4
+ 666 006a BD46     		mov	sp, r7
+ 667              	.LCFI28:
+ 668              		.cfi_def_cfa_register 13
+ 669              		@ sp needed
+ 670 006c 5DF8047B 		ldr	r7, [sp], #4
+ 671              	.LCFI29:
+ 672              		.cfi_restore 7
+ 673              		.cfi_def_cfa_offset 0
+ 674 0070 7047     		bx	lr
+ 675              	.L38:
+ 676 0072 00BF     		.align	2
+ 677              	.L37:
+ 678 0074 A0860100 		.word	100000
+ 679 0078 00540040 		.word	1073763328
+ 680              		.cfi_endproc
+ 681              	.LFE138:
+ 683              		.section	.text.I2C1_Read,"ax",%progbits
+ 684              		.align	1
+ 685              		.global	I2C1_Read
+ 686              		.syntax unified
+ 687              		.thumb
+ 688              		.thumb_func
+ 690              	I2C1_Read:
+ 691              	.LFB139:
+ 480:src/i2c.c     **** 
+ 481:src/i2c.c     **** /* I2C1_Read - Read data byte with ACK/NACK and timeout */
+ 482:src/i2c.c     **** uint8_t I2C1_Read(uint8_t ack)
+ 483:src/i2c.c     **** {
+ 692              		.loc 1 483 1
+ 693              		.cfi_startproc
+ 694              		@ args = 0, pretend = 0, frame = 16
+ 695              		@ frame_needed = 1, uses_anonymous_args = 0
+ 696              		@ link register save eliminated.
+ 697 0000 80B4     		push	{r7}
+ 698              	.LCFI30:
+ 699              		.cfi_def_cfa_offset 4
+ 700              		.cfi_offset 7, -4
+ 701 0002 85B0     		sub	sp, sp, #20
+ 702              	.LCFI31:
+ 703              		.cfi_def_cfa_offset 24
+ 704 0004 00AF     		add	r7, sp, #0
+ 705              	.LCFI32:
+ 706              		.cfi_def_cfa_register 7
+ 707 0006 0346     		mov	r3, r0
+ 708 0008 FB71     		strb	r3, [r7, #7]
+ 484:src/i2c.c     ****     // Configure ACK/NACK for this byte
+ 485:src/i2c.c     ****     if(ack) {
+ 709              		.loc 1 485 7
+ 710 000a FB79     		ldrb	r3, [r7, #7]	@ zero_extendqisi2
+ 711 000c 002B     		cmp	r3, #0
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 22
+
+
+ 712 000e 06D0     		beq	.L40
+ 486:src/i2c.c     ****         I2C1->CR1 |= I2C_CR1_ACK;
+ 713              		.loc 1 486 13
+ 714 0010 164B     		ldr	r3, .L45
+ 715 0012 1B68     		ldr	r3, [r3]
+ 716 0014 154A     		ldr	r2, .L45
+ 717              		.loc 1 486 19
+ 718 0016 43F48063 		orr	r3, r3, #1024
+ 719 001a 1360     		str	r3, [r2]
+ 720 001c 05E0     		b	.L41
+ 721              	.L40:
+ 487:src/i2c.c     ****     } else {
+ 488:src/i2c.c     ****         I2C1->CR1 &= ~I2C_CR1_ACK;
+ 722              		.loc 1 488 13
+ 723 001e 134B     		ldr	r3, .L45
+ 724 0020 1B68     		ldr	r3, [r3]
+ 725 0022 124A     		ldr	r2, .L45
+ 726              		.loc 1 488 19
+ 727 0024 23F48063 		bic	r3, r3, #1024
+ 728 0028 1360     		str	r3, [r2]
+ 729              	.L41:
+ 489:src/i2c.c     ****     }
+ 490:src/i2c.c     ****     
+ 491:src/i2c.c     ****     // Wait for RXNE flag with timeout
+ 492:src/i2c.c     ****     uint32_t timeout = 100000;
+ 730              		.loc 1 492 14
+ 731 002a 114B     		ldr	r3, .L45+4
+ 732 002c FB60     		str	r3, [r7, #12]
+ 493:src/i2c.c     ****     while(!(I2C1->SR1 & I2C_SR1_RXNE)) {
+ 733              		.loc 1 493 10
+ 734 002e 0DE0     		b	.L42
+ 735              	.L44:
+ 494:src/i2c.c     ****         if(--timeout == 0) {
+ 736              		.loc 1 494 11
+ 737 0030 FB68     		ldr	r3, [r7, #12]
+ 738 0032 013B     		subs	r3, r3, #1
+ 739 0034 FB60     		str	r3, [r7, #12]
+ 740 0036 FB68     		ldr	r3, [r7, #12]
+ 741 0038 002B     		cmp	r3, #0
+ 742 003a 07D1     		bne	.L42
+ 495:src/i2c.c     ****             I2C1->CR1 |= I2C_CR1_STOP;
+ 743              		.loc 1 495 17
+ 744 003c 0B4B     		ldr	r3, .L45
+ 745 003e 1B68     		ldr	r3, [r3]
+ 746 0040 0A4A     		ldr	r2, .L45
+ 747              		.loc 1 495 23
+ 748 0042 43F40073 		orr	r3, r3, #512
+ 749 0046 1360     		str	r3, [r2]
+ 496:src/i2c.c     ****             return 0;
+ 750              		.loc 1 496 20
+ 751 0048 0023     		movs	r3, #0
+ 752 004a 08E0     		b	.L43
+ 753              	.L42:
+ 493:src/i2c.c     ****         if(--timeout == 0) {
+ 754              		.loc 1 493 17
+ 755 004c 074B     		ldr	r3, .L45
+ 756 004e 5B69     		ldr	r3, [r3, #20]
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 23
+
+
+ 493:src/i2c.c     ****         if(--timeout == 0) {
+ 757              		.loc 1 493 23
+ 758 0050 03F04003 		and	r3, r3, #64
+ 493:src/i2c.c     ****         if(--timeout == 0) {
+ 759              		.loc 1 493 11
+ 760 0054 002B     		cmp	r3, #0
+ 761 0056 EBD0     		beq	.L44
+ 497:src/i2c.c     ****         }
+ 498:src/i2c.c     ****     }
+ 499:src/i2c.c     ****     
+ 500:src/i2c.c     ****     // Read and return data
+ 501:src/i2c.c     ****     return I2C1->DR;
+ 762              		.loc 1 501 16
+ 763 0058 044B     		ldr	r3, .L45
+ 764 005a 1B69     		ldr	r3, [r3, #16]
+ 765 005c DBB2     		uxtb	r3, r3
+ 766              	.L43:
+ 502:src/i2c.c     **** }...
+ 767              		.loc 1 502 1
+ 768 005e 1846     		mov	r0, r3
+ 769 0060 1437     		adds	r7, r7, #20
+ 770              	.LCFI33:
+ 771              		.cfi_def_cfa_offset 4
+ 772 0062 BD46     		mov	sp, r7
+ 773              	.LCFI34:
+ 774              		.cfi_def_cfa_register 13
+ 775              		@ sp needed
+ 776 0064 5DF8047B 		ldr	r7, [sp], #4
+ 777              	.LCFI35:
+ 778              		.cfi_restore 7
+ 779              		.cfi_def_cfa_offset 0
+ 780 0068 7047     		bx	lr
+ 781              	.L46:
+ 782 006a 00BF     		.align	2
+ 783              	.L45:
+ 784 006c 00540040 		.word	1073763328
+ 785 0070 A0860100 		.word	100000
+ 786              		.cfi_endproc
+ 787              	.LFE139:
+ 789              		.text
+ 790              	.Letext0:
+ 791              		.file 2 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 792              		.file 3 "C:\\ST\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 793              		.file 4 "CMSIS/Include/stm32f411xe.h"
+ARM GAS  C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s 			page 24
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 i2c.c
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:21     .text.I2C1_Init:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:27     .text.I2C1_Init:00000000 I2C1_Init
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:274    .text.I2C1_Init:00000144 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:282    .text.I2C1_Start:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:288    .text.I2C1_Start:00000000 I2C1_Start
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:368    .text.I2C1_Start:00000050 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:374    .text.I2C1_Stop:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:380    .text.I2C1_Stop:00000000 I2C1_Stop
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:439    .text.I2C1_Stop:00000034 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:444    .text.I2C1_WriteAddress:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:450    .text.I2C1_WriteAddress:00000000 I2C1_WriteAddress
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:563    .text.I2C1_WriteAddress:00000080 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:569    .text.I2C1_Write:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:575    .text.I2C1_Write:00000000 I2C1_Write
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:678    .text.I2C1_Write:00000074 $d
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:684    .text.I2C1_Read:00000000 $t
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:690    .text.I2C1_Read:00000000 I2C1_Read
+C:\Users\JONATH~1\AppData\Local\Temp\ccwG4dKY.s:784    .text.I2C1_Read:0000006c $d
+                           .group:00000000 wm4.0.dbc8e8b953f8f2152041155eeedd4623
+                           .group:00000000 wm4.stm32f411xe.h.34.f2908321cbbda12187706c23063bbc28
+                           .group:00000000 wm4._newlib_version.h.4.411db44ea2338a62eca2f0777f81481b
+                           .group:00000000 wm4.features.h.33.e0c9f337c65cb9f22ed5f23d082bc78b
+                           .group:00000000 wm4._default_types.h.15.247e5cd201eca3442cbf5404108c4935
+                           .group:00000000 wm4._intsup.h.10.48bafbb683905c4daa4565a85aeeb264
+                           .group:00000000 wm4._stdint.h.10.c24fa3af3bc1706662bb5593a907e841
+                           .group:00000000 wm4.stdint.h.23.d53047a68f4a85177f80b422d52785ed
+                           .group:00000000 wm4.cmsis_version.h.32.0ac195c83bb4537824e6ad1c47474b79
+                           .group:00000000 wm4.core_cm4.h.66.d954c01095d518cd043caf62225efced
+                           .group:00000000 wm4.cmsis_gcc.h.26.ec732d7dec3e44b4b15b499f7fbfba3f
+                           .group:00000000 wm4.core_cm4.h.186.369ba2229bf6f92b71e2ad1ae8388018
+                           .group:00000000 wm4.mpu_armv7.h.32.83326921a797fa9d6f70449916b4b839
+                           .group:00000000 wm4.stm32f411xe.h.636.37cf950cfbbaac9e193dbe2b79c3e749
+                           .group:00000000 wm4.i2c.h.13.0eb2ccc641c4d5a2ea403aa16bd54760
+
+NO UNDEFINED SYMBOLS
